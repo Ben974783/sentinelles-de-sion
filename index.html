@@ -16,19 +16,23 @@
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg)}
 canvas{display:block;touch-action:none;background:#000}
-#rot{display:none;position:fixed;inset:0;z-index:5;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:var(--bg);color:var(--gold);font:700 20px 'Cinzel',Georgia,serif;text-align:center;padding:24px}
-#rot small{font:600 14px 'Inter',system-ui,sans-serif;color:var(--ink)}
-@media (orientation:portrait){#rot{display:flex}}
+canvas{transform-origin:50% 50%}
 </style>
 <div id="wrap"><canvas id="c" aria-label="Les Sentinelles de Sion, jeu de combat"></canvas></div>
-<div id="rot">Tournez votre iPhone<small>Le jeu se joue en mode paysage</small></div>
 <script>
 (function(){
 const W=844,H=390,WW=1052,GY=318,GRAV=0.7;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 cv.width=W*2;cv.height=H*2;
-function fit(){const s=Math.min(window.innerWidth/W,window.innerHeight/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';}
-window.addEventListener('resize',fit);fit();
+let ROT=false;
+function fit(){
+ const iw=window.innerWidth,ih=window.innerHeight;ROT=ih>iw;
+ const s=ROT?Math.min(ih/W,iw/H):Math.min(iw/W,ih/H);
+ cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
+ if(ROT){cv.style.position='absolute';cv.style.left='50%';cv.style.top='50%';cv.style.transform='translate(-50%,-50%) rotate(90deg)';}
+ else{cv.style.position='';cv.style.left='';cv.style.top='';cv.style.transform='';}
+}
+window.addEventListener('resize',fit);window.addEventListener('orientationchange',()=>setTimeout(fit,60));fit();
 const FONT="'Cinzel',Georgia,serif",UI="'Inter',system-ui,sans-serif";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -133,7 +137,7 @@ const BSC={calf:0.64,cols:0.55,baal:0.6,zeus:0.56};
 /* ================= ÉTAT ================= */
 function mk(o){return Object.assign({x:0,y:0,vx:0,vy:0,face:1,hp:100,max:100,hpShow:100,st:'idle',atk:null,t:0,hit:false,hc:0,stun:0,blk:false,block:false,crouch:false,ko:0,sup:0,drv:100,cd:0,sc:1,seed:Math.random()*6,nospear:0,armor:false,dm:1,slv:1,pal:HEROES[1].pal,sp:null,jv:0,style:'fast',ag:1,gd:1},o);}
 const me=mk({kind:'d',isMe:true}),foe=mk({kind:'e'});
-const G={mode:'title',f:0,hero:1,stage:0,phase:0,round:1,wins:[0,0],need:1,timer:5940,mt:0,hs:0,shake:0,slow:0,flash:0,winner:null,shards:0,bonus:null,cine:null,cmb:{n:0,dmg:0,t:0},ring:null,cam:0,perfect:false,timeUp:false,tele:null,sel:1,god:false};
+const G={mode:"title",pg:0,f:0,hero:1,stage:0,phase:0,round:1,wins:[0,0],need:1,timer:5940,mt:0,hs:0,shake:0,slow:0,flash:0,winner:null,shards:0,bonus:null,cine:null,cmb:{n:0,dmg:0,t:0},ring:null,cam:0,perfect:false,timeUp:false,tele:null,sel:1,god:false};
 let PR=[],PL=[],FX=[],TX=[],bg=null;
 const inp={h:{l:0,r:0,u:0,d:0,g:0},buf:null};
 const AI={wait:30,dec:0,mv:0,guard:0,react:0};
@@ -380,7 +384,7 @@ function setHeld(){const h=inp.h;h.l=h.r=h.u=h.d=h.g=0;let joy=false;for(const n
  if(joy){if(JS.x<-0.28)h.l=1;if(JS.x>0.28)h.r=1;if(JS.y<-0.55)h.u=1;if(JS.y>0.5)h.d=1;}else{JS.x=JS.y=0;}}
 function stick(p){let dx=p[0]-JC.x,dy=p[1]-JC.y;const d=Math.hypot(dx,dy);if(d>JC.R){dx*=JC.R/d;dy*=JC.R/d;}JS.x=dx/JC.R;JS.y=dy/JC.R;}
 function pressName(n){if(n==='a'||n==='b'||n==='c'||n==='s'||n==='v'){inp.buf={n,t:G.f};if(G.mode==='bonus')bonusHit(n);}}
-function pos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
+function pos(e){const r=cv.getBoundingClientRect();if(ROT){const k=r.height/W;return [(e.clientY-r.top)/k,(r.right-e.clientX)/k];}return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
 function hitCtl(x,y){if(x<205&&y>170)return 'joy';let best=null,bd=1e9;for(const c of CT){const d=Math.hypot(x-c.x,y-c.y);if(d<c.r+12&&d<bd){bd=d;best=c.n;}}return best;}
 
 /* --- menus --- */
@@ -388,7 +392,14 @@ const SEL=[];for(let i=0;i<8;i++)SEL.push({i,x:46+(i%4)*188,y:92+Math.floor(i/4)
 const BTN_GO={x:292,y:336,w:260,h:40};
 function uiTap(x,y){
  const m=G.mode;
- if(m==='title'){G.mode='select';G.mt=0;snd('ui');return true;}
+ if(m==='title'){G.mode='story';G.mt=0;G.pg=0;snd('shofar');return true;}
+ if(m==='story'){
+  if(x>690&&y<44){G.mode='select';G.mt=0;snd('ui');return true;}
+  const P=STORY[G.pg],len=P.t.join('\n').length;
+  if(G.mt<len/0.9+10){G.mt=Math.ceil(len/0.9)+10;return true;}
+  if(G.pg<STORY.length-1){G.pg++;G.mt=0;snd('ui');}else{G.mode='select';G.mt=0;snd('ui');}
+  return true;
+ }
  if(m==='select'){
   for(const s of SEL)if(x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h){G.sel=s.i;snd('ui');return true;}
   if(x>=BTN_GO.x&&x<=BTN_GO.x+BTN_GO.w&&y>=BTN_GO.y&&y<=BTN_GO.y+BTN_GO.h){snd('ui');G.mode='diff';G.mt=0;return true;}
@@ -477,7 +488,7 @@ function afterBonus(){nextStage();}
 function step(){
  G.f++;G.mt++;
  if(G.flash>0)G.flash--;
- if(G.mode==='title'||G.mode==='select'||G.mode==='diff')return;
+ if(G.mode==='title'||G.mode==='select'||G.mode==='diff'||G.mode==='story')return;
  if(G.shake>0)G.shake*=0.85;
  for(const p of FX){p.x+=p.vx;p.y+=p.vy;p.vy+=0.3;p.l--;}FX=FX.filter(p=>p.l>0);
  for(const t of TX){t.y-=0.6;t.l--;}TX=TX.filter(t=>t.l>0);
@@ -812,7 +823,7 @@ function hud(){
  // manches
  const need=G.need;
  for(let i=0;i<need;i++){dia(392-i*16,56,i<G.wins[0]);dia(452+i*16,56,i<G.wins[1]);}
- txt(G.phase===0?'COMBAT '+(G.stage+1)+'-A':'BOSS '+(G.stage+1),422,72,10,'#e2c98c','center',UI,3);
+ datePlate(422,76,G.stage,false);txt(G.phase===0?'COMBAT '+(G.stage+1)+'-A':'BOSS '+(G.stage+1),422,126,9,'#e2c98c','center',UI,3);
  // Super
  const lv=Math.floor(me.sup/100),fr=(me.sup%100)/100;
  for(let i=0;i<3;i++){
@@ -883,6 +894,25 @@ function drawWorld(){
  ctx.globalAlpha=1;
  ctx.restore();
 }
+const fmtYr=y=>y<0?(-y)+' av. J.-C.':y<1000?y+' ap. J.-C.':String(y);
+function datePlate(cx,y,st,big){
+ const S=STAGES[st],w=big?250:170,h=big?44:36;
+ ctx.fillStyle='rgba(8,10,26,0.82)';ctx.strokeStyle='#f2c46d';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(cx-w/2+8,y);ctx.lineTo(cx+w/2,y);ctx.lineTo(cx+w/2-8,y+h);ctx.lineTo(cx-w/2,y+h);ctx.closePath();ctx.fill();ctx.stroke();
+ txt(S.name.toUpperCase(),cx,y+(big?13:11),big?12:9.5,'#d8c48f','center',UI,0);
+ txt(fmtYr(S.yr),cx,y+(big?31:26),big?22:16,'#fff1c4','center',FONT,0);
+}
+function timeline(y,yFrom,yTo,cur){
+ const X0=70,X1=774,sx=v=>{const a=-1400,b=2100,m=0.58;return X0+(v<0?(v-a)/(0-a)*m:m+(v/b)*(1-m))*(X1-X0);};
+ ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillRect(X0,y,X1-X0,3);
+ ctx.fillStyle='#f2c46d';ctx.fillRect(sx(0)-1,y-6,2,15);
+ txt('J.-C.',sx(0),y+20,9,'#d8c48f','center',UI,0);
+ txt('1400 av.',X0,y+20,9,'#9a9ab0','left',UI,0);txt('2000',X1,y+20,9,'#9a9ab0','right',UI,0);
+ for(const S of STAGES){ctx.fillStyle='rgba(242,196,109,0.55)';ctx.fillRect(sx(S.yr)-1.5,y-4,3,11);}
+ ctx.fillStyle='#ff7a5a';ctx.beginPath();ctx.arc(sx(yFrom),y+1.5,5,0,7);ctx.fill();
+ ctx.fillStyle='#3adf6a';ctx.beginPath();ctx.arc(sx(yTo),y+1.5,5,0,7);ctx.fill();
+ ctx.fillStyle='#fff1c4';ctx.strokeStyle='#0b0e1d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx(cur),y+1.5,7,0,7);ctx.fill();ctx.stroke();
+}
 function drawTele(){
  const T=G.tele,t=G.mt,k=clamp(t/170,0,1);
  ctx.fillStyle='#04030c';ctx.fillRect(0,0,W,H);
@@ -894,15 +924,17 @@ function drawTele(){
  }
  const gr=ctx.createRadialGradient(0,0,4,0,0,90+k*140);gr.addColorStop(0,'rgba(255,240,190,'+(0.4+0.6*Math.sin(k*Math.PI))+')');gr.addColorStop(1,'rgba(255,200,90,0)');ctx.fillStyle=gr;ctx.fillRect(-422,-170,W,H);
  ctx.restore();
- // année qui défile
+ // année qui défile (compteur lisible + frise du temps)
  const fy=T.from<0?2024:STAGES[T.from].yr,ty=STAGES[T.to].yr,e=k*k*(3-2*k),y=Math.round(fy+(ty-fy)*e);
- const lab=y<0?(-y)+' av. J.-C.':(y+' ap. J.-C.');
- txt(lab,422,262,40,'#fff1c4','center',FONT,6);
  const same=T.from===T.to&&!T.first;
- txt(same?'LE SHOFAR T’APPELLE · LE CHEF TE FAIT FACE':'VERS : '+STAGES[T.to].name.toUpperCase(),422,308,16,'#f2c46d','center',UI,4);
- txt(T.first?'Le Shofar résonne. Les Sentinelles s’éveillent.':'Les Sentinelles traversent le temps…',422,334,13,'#e2c98c','center',UI,3);
+ ctx.fillStyle='rgba(6,6,18,0.78)';ctx.strokeStyle='#f2c46d';ctx.lineWidth=3;ctx.beginPath();ctx.rect(202,212,440,70);ctx.fill();ctx.stroke();
+ txt('NOUS SOMMES EN',422,226,11,'#d8c48f','center',UI,0);
+ txt(fmtYr(y),422,258,38,'#fff1c4','center',FONT,0);
+ txt(same?'LE SHOFAR T’APPELLE · LE CHEF TE FAIT FACE':'DESTINATION : '+STAGES[T.to].name.toUpperCase()+' · '+fmtYr(ty),422,304,15,'#f2c46d','center',UI,4);
+ txt(T.first?'Le Shofar résonne. Les Sentinelles s’éveillent.':'Les Sentinelles traversent le temps…',422,326,12,'#e2c98c','center',UI,3);
+ timeline(352,fy,ty,y);
  ctx.globalAlpha=clamp((t-140)/30,0,1);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
- if(t>40)txt('touchez pour passer',800,376,10,'#9a9ab0','right',UI,2);
+ if(t>40)txt('touchez pour passer',836,12,10,'#9a9ab0','right',UI,2);
 }
 function drawVersus(){
  drawBg();panel(0.4);
@@ -916,7 +948,7 @@ function drawVersus(){
  portrait(foe,694,190,80,'#7a1a14');txt(foe.name,804,296,26,'#fff1c4','right',FONT,5);
  ctx.restore();
  txt('VS',422,190,60,'#f2c46d','center',FONT,8);
- txt(STAGES[G.stage].name.toUpperCase()+' · '+(STAGES[G.stage].yr<0?(-STAGES[G.stage].yr)+' av. J.-C.':STAGES[G.stage].yr),422,40,16,'#fff1c4','center',UI,4);
+ datePlate(422,20,G.stage,true);
  txt(foe.title||'',422,344,16,'#f6efe0','center',UI,4);
 }
 function drawBonus(){
@@ -932,6 +964,7 @@ function drawBonus(){
  ctx.strokeStyle='#0b0e1d';ctx.lineWidth=2.5;for(let i=0;i<(bim?0:Math.floor(dmgk*10));i++){ctx.beginPath();ctx.moveTo(-60+(i*37)%120,-150+(i*53)%110);ctx.lineTo(-40+(i*29)%120,-120+(i*41)%110);ctx.stroke();}
  ctx.restore();
  ctx.save();ctx.translate(-G.cam,0);drawFighter(me);for(const p of FX){ctx.fillStyle=p.c;ctx.fillRect(p.x-2,p.y-2,4,4);}ctx.restore();
+ datePlate(110,10,G.stage,false);
  txt(b.name,422,36,24,'#f2c46d','center',FONT,5);txt(b.sub+' Tapez le plus vite possible !',422,64,14,'#f6efe0','center',UI,4);
  para(272,82,300,12,0);ctx.fillStyle='#2a1a1a';ctx.fill();ctx.fillStyle='#f2c46d';ctx.fillRect(272,82,300*clamp(b.hpNow/b.hp,0,1),12);
  txt(Math.max(0,Math.ceil(b.t/60))+' s',422,112,16,'#fff1c4','center',UI,4);
@@ -973,6 +1006,29 @@ function drawSelect(){
  for(const s of SEL)mini(s.i,s.x,s.y,s.w,s.h);
  button(BTN_GO,'COMBATTRE · '+HEROES[G.sel].name.toUpperCase(),true);
 }
+const STORY=[
+ {bg:'menu',d:'DEPUIS L’AUBE DES TEMPS',t:['Le Shofar de Sion appelle Israël à se lever.','Chaque fois que l’ombre menaçait,','son souffle réveillait les courageux.']},
+ {bg:9,d:'BABYLONE · 539 AV. J.-C.',t:['Mais une puissance venue de Babel brisa le Shofar','en quatorze éclats,','dispersés à travers les siècles.']},
+ {bg:0,d:'L’HISTOIRE SE DÉCHIRE',t:['Sans son appel, le temps se fissure.','Pharaon, Amalek, Goliath, Nabuchodonosor…','les tyrans de chaque époque reviennent','pour effacer Israël de l’Histoire.']},
+ {bg:5,d:'HUIT SENTINELLES',t:['Gardiens oubliés de Sion, huit héros','ont entendu le dernier écho du Shofar.','Tu es l’un d’eux.']},
+ {bg:8,d:'DE L’ÉGYPTE À BABYLONE',t:['Une porte du temps s’ouvre devant toi.','Dix époques t’attendent.','Dans chacune, un maître des ténèbres garde un éclat.']},
+ {bg:'menu',d:'TA MISSION',t:['Terrasse-les. Retrouve les quatorze éclats.','Rends sa voix au Shofar.','Que Sion se lève !']}
+];
+function drawStory(){
+ const P=STORY[G.pg],t=G.mt,full=P.t.join('\n');
+ ctx.fillStyle='#04030c';ctx.fillRect(0,0,W,H);
+ const im=P.bg==='menu'?menuImg('title','bg/menu/title.jpg'):BGI[P.bg];
+ if(im&&im.complete&&im.naturalWidth){ctx.globalAlpha=clamp(t/40,0,1)*0.55;const z=1+Math.min(t,600)*0.00018;ctx.save();ctx.translate(422,195);ctx.scale(z,z);ctx.translate(-422,-195);cover(im,0,0,W,H);ctx.restore();ctx.globalAlpha=1;}
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(4,3,12,0.55)');g.addColorStop(0.5,'rgba(4,3,12,0.25)');g.addColorStop(1,'rgba(4,3,12,0.85)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ txt(P.d,422,70,18,'#f2c46d','center',FONT,5);
+ ctx.fillStyle='#f2c46d';ctx.fillRect(342,86,160,2);
+ let n=Math.floor(t*0.9),y=150;
+ for(const line of P.t){const part=line.substring(0,Math.max(0,Math.min(line.length,n)));n-=line.length+1;txt(part,422,y,22,'#fff1c4','center',UI,5);y+=36;}
+ const done=t>=full.length/0.9+10;
+ if(done&&Math.floor(G.f/30)%2===0)txt(G.pg===STORY.length-1?'TOUCHEZ POUR CHOISIR VOTRE SENTINELLE':'touchez pour continuer ›',422,360,14,'#e2c98c','center',UI,4);
+ txt('Passer ›',836,28,13,'#d8c48f','right',UI,3);
+ for(let i=0;i<STORY.length;i++){ctx.fillStyle=i===G.pg?'#f2c46d':'rgba(255,255,255,0.3)';ctx.fillRect(402+i*14,384-4,8,3);}
+}
 function drawTitle(){
  ctx.fillStyle='#0b0f24';ctx.fillRect(0,0,W,H);
  const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b0f24');gr.addColorStop(0.6,'#2a1d3a');gr.addColorStop(1,'#c47a3a');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
@@ -996,6 +1052,7 @@ function draw(){
  ctx.setTransform(2,0,0,2,0,0);
  const m=G.mode;
  if(m==='title'){drawTitle();return;}
+ if(m==='story'){drawStory();return;}
  if(m==='select'){drawSelect();return;}
  if(m==='diff'){drawDiff();return;}
  if(m==='tele'){drawTele();return;}
