@@ -160,7 +160,8 @@ function startFight(){
  applyEnemy(c);G.wins=[0,0];G.round=1;G.need=G.phase===0?1:2;me.sup=Math.min(me.sup,150);
  buildBg(G.stage);G.mode='versus';G.mt=0;
 }
-function startRun(i){applyHero(i);G.stage=0;G.phase=0;G.shards=0;me.sup=0;startTele(-1,0,true);}
+const BOSS_ONLY=true; /* V1 : seulement les boss (une manche d'ouverture par époque désactivée) */
+function startRun(i){applyHero(i);G.stage=0;G.phase=BOSS_ONLY?1:0;G.shards=0;me.sup=0;startTele(-1,0,true);}
 function startTele(from,to,first){
  G.tele={from,to,t:0,first:!!first};G.mode='tele';G.mt=0;snd('tele');
 }
@@ -442,7 +443,7 @@ function afterClear(){
  if(BONUS[G.stage]){startBonus(BONUS[G.stage]);return;}
  nextStage();
 }
-function nextStage(){const from=G.stage;G.stage++;G.phase=0;startTele(from,G.stage,false);}
+function nextStage(){const from=G.stage;G.stage++;G.phase=BOSS_ONLY?1:0;startTele(from,G.stage,false);}
 function startBonus(b){
  G.bonus=Object.assign({hpNow:b.hp,t:600,hits:0,done:false,ok:false},b);G.mode='bonus';G.mt=0;
  Object.assign(me,{x:300,face:1,y:0,vx:0,vy:0,atk:null,stun:0,ko:0,hp:me.max,st:'idle'});Object.assign(foe,{x:900,ko:0,hp:foe.max});
