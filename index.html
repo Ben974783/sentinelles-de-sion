@@ -640,7 +640,7 @@ function sprRole(f){
  if(st==='block')return f.crouch?'crouch':'block';
  if(st==='jump')return 'jump';
  if(st==='crouch')return 'crouch';
- if(st==='walk')return (Math.floor(G.f/9)%2)?'walk':'idle';
+ if(st==='walk')return (Math.floor(G.f/6)%2)?'walk':'idle';
  if(st==='atk'&&f.atk){
   const A=getA(f,f.atk),t=f.t,su=A.su||0,tot=su+(A.ac||1)+(A.re||0)*0.55;
   const n=f.atk;
@@ -650,7 +650,7 @@ function sprRole(f){
    return t<su?'sp0':t<su+(A.ac||1)+(A.re||0)*0.8?'sp':'idle';
   }
   if(n==='super')return t<su?'super0':t<su+(A.ac||1)+(A.re||0)*0.8?'super':'idle';
-  if(t<su*0.5||t>=tot)return 'idle';
+  if(t<su*0.7||t>=tot)return 'idle';
   return n==='drive'?'rush':n==='gSwing'||n==='gStomp'||n==='gSpear'?'punch':n;
  }
  return 'idle';
@@ -690,13 +690,31 @@ function drawSprite(f,role){
  const s=f.isMe?0.42*f.sc:(f.ss||0.45);
  ctx.save();ctx.globalAlpha=0.32*clamp(1-f.y/160,0.2,1);ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(f.x,GY+3,f.hw*1.6,5.5*f.sc,0,0,7);ctx.fill();ctx.restore();
  ctx.save();ctx.translate(f.x,GY-f.y+2);ctx.scale(f.face,1);
- let sy=1;
+ let sy=1,sx=1;
  if(f.isMe){
-  if(role==='idle'&&f.st==='idle')sy=1+0.012*Math.sin(G.f*0.12+f.seed);
-  if(f.st==='walk'){ctx.translate(0,-Math.abs(Math.sin(G.f*0.35))*2.5);}
+  const st=f.st,ph=G.f*0.3+f.seed;
+  f._hh=(st==='hurt')?(f._hh||0)+1:0;
+  if(st==='idle'){sy=1+0.014*Math.sin(G.f*0.12+f.seed);sx=1-0.006*Math.sin(G.f*0.12+f.seed);ctx.rotate(0.012*Math.sin(G.f*0.06+f.seed));}
+  else if(st==='walk'){
+   const bk=f.vx*f.face<0;
+   ctx.translate(0,-Math.abs(Math.sin(ph))*5);ctx.rotate((bk?-0.045:0.07)+0.02*Math.sin(ph));sx=1+0.025*Math.sin(ph*2);sy=1-0.02*Math.sin(ph*2);
+  }
+  else if(st==='jump'){const k=clamp(-f.vy/12,-1,1);sy=1+0.06*k;sx=1-0.04*k;ctx.rotate(0.05*clamp(f.vx*f.face/3,-1,1));}
+  else if(st==='crouch'||st==='block'){sy=0.985;ctx.translate(-2,0);}
+  else if(st==='hurt'){const k=Math.exp(-f._hh/9);ctx.translate(-10*k+(f.hit?-2*Math.sin(G.f*1.7):0),0);ctx.rotate(-0.16*k);sx=1-0.05*k;sy=1+0.03*k;}
+  else if(st==='ko'){const k=clamp(f.ko/14,0,1);ctx.translate(-16*k,0);}
+  else if(st==='atk'&&f.atk){
+   const A=getA(f,f.atk),su=A.su||1,ac=A.ac||1,re=A.re||1,t=f.t;
+   const big=f.atk==='sp'||f.atk==='super'||f.atk==='drive';
+   const L=big?14:9;
+   if(t<su){const k=t/su;ctx.translate(-5*k,0);ctx.rotate(-0.07*k);sx=1-0.03*k;}
+   else if(t<su+ac){ctx.translate(L,0);ctx.rotate(0.1);sx=1.05;sy=0.985;}
+   else{const k=clamp((t-su-ac)/re,0,1),e=1-k;ctx.translate(L*e*e,0);ctx.rotate(0.1*e*e);sx=1+0.05*e*e;}
+  }
+  else if(role==='win'){ctx.translate(0,-Math.abs(Math.sin(G.f*0.14))*7);}
  }
- if(f.hit&&f.st==='hurt'){ctx.translate(-3*Math.sin(G.f*1.7),0);}
- ctx.scale(1,sy);
+ else if(f.spr&&f.st==='hurt'&&f.hit){ctx.translate(-3*Math.sin(G.f*1.7),0);}
+ ctx.scale(sx,sy);
  if(d.n>1){const fi=sprFrame(f,r,d);ctx.drawImage(im,fi*d.w,0,d.w,d.h,-d.px*s,-d.h*s,d.w*s,d.h*s);}
  else ctx.drawImage(im,-d.px*s,-d.h*s,d.w*s,d.h*s);
  ctx.restore();
