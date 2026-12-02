@@ -104,7 +104,6 @@ const STAGES=[
  {name:'Jérusalem, le Mur',yr:-167,sky:['#1a1838','#6a3f4a','#c47a3a'],sun:[420,'#ffd98a'],hl:['#5a4a5a','#7a6048','#9a7a52'],gnd:['#b8996a','#5a4630'],img:'bg/jerusalem.jpg',feat:'wall'},
  {name:'Massada',yr:73,sky:['#c9603a','#f0a070','#fbd9a0'],sun:[620,'#fff0b0'],hl:['#9a6a4a','#8a5a3a','#7a4a2c'],gnd:['#9a7048','#503820'],img:'bg/massada.jpg',feat:'fortress'},
  {name:'Tunnels souterrains',yr:2014,sky:['#0a0a10','#1a1a22','#2a2a34'],sun:[560,'#6a7aa0'],hl:['#202028','#2a2a32','#34343c'],gnd:['#4a3a2a','#201810'],img:'bg/tunnels.jpg',feat:'tunnel'},
- {name:'Tel Aviv, la nuit',yr:2024,sky:['#04081a','#14225a','#3a2a7a'],sun:[220,'#cfd8ff'],hl:['#101a40','#16204a','#1c2858'],gnd:['#2a2a3a','#12121c'],img:'bg/telaviv.jpg',feat:'city'},
  {name:'Babylone',yr:-539,sky:['#2a1038','#8a4a3a','#e0a050'],sun:[560,'#ffd98a'],hl:['#5a3a4a','#6a4a3a','#7a5a3a'],gnd:['#6a5030','#2a1c10'],img:'bg/babylone.jpg',feat:'ziggurat'}
 ];
 function E(name,title,o){return Object.assign({name,title,hp:90,spd:1.8,sc:1,hw:20,dm:1,style:'fast',ag:1,gd:1,sp:null},o);}
@@ -125,8 +124,6 @@ const FIGHTS=[
   E('FLAVIUS SILVA','Général romain',{style:'brute',hp:160,spd:1.6,sc:1.25,hw:25,dm:1.15,pal:ph('#c58b5a','#a82a2a','#8a8f9a','#2a1a10','helmet',false,'sword')})],
  [E('MERCENAIRE','Mercenaire cagoulé',{hp:100,spd:2.2,dm:1,ag:1.15,pal:ph('#8a6a4a','#3f5a3a','#2a3a2a','#101010','hood',false,'none')}),
   E('MAÎTRE DES TUNNELS','Le Maître des Tunnels',{spr:'Maitre_des_Tunnels',ss:0.375,hp:150,spd:2.4,sc:1.1,hw:21,dm:1.15,ag:1.25,sp:SHOT('#ffb040',11,8,'orb'),pal:ph('#8a6a4a','#2a2a2a','#1a1a1a','#101010','hood',true,'none')})],
- [E('BRUTE','Brute en armure légère',{style:'brute',hp:110,spd:1.9,sc:1.25,hw:25,dm:1.05,ag:1.1,pal:ph('#a87a5a','#2a8aa8','#1a2a3a','#101010','bald',true,'none')}),
-  E('ZÉRO','Zéro',{hp:165,spd:2.6,sc:1.12,hw:21,dm:1.2,ag:1.35,sp:SHOT('#4af0ff',12,9,'orb'),pal:ph('#caa07a','#0a0a12','#12121a','#e8e8f0','bald',false,'none')})],
  [E('GARDE DE BABEL','Garde de Babel',{hp:115,spd:2.2,dm:1.05,ag:1.2,pal:ph('#a8744a','#d9b84a','#4a3a28','#1a1410','helmet',true,'spear')}),
   E('ROI DE BABEL','Roi de Babel',{spr:'Roi_de_Babel',ss:0.55,style:'brute',hp:200,spd:1.9,sc:1.6,hw:29,dm:1.25,ag:1.4,spear:true,sp:SHOT('#ffd060',12,8,'orb'),pal:ph('#a8744a','#d9b84a','#2a1038','#1a1410','crown',true,'sword'),big:true})]
 ];
@@ -468,7 +465,7 @@ function endRound(){
 function afterClear(){
  if(G.phase===0){G.phase=1;startTele(G.stage,G.stage,false);return;}
  G.shards++;
- if(G.stage===9){G.mode='end';G.mt=0;snd('win');return;}
+ if(G.stage===STAGES.length-1){G.mode='end';G.mt=0;snd('win');return;}
  if(BONUS[G.stage]){startBonus(BONUS[G.stage]);return;}
  nextStage();
 }
@@ -1002,7 +999,7 @@ function drawSelect(){
  const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1b1a33');gr.addColorStop(1,'#2a1d3a');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
  {const bg=menuImg('sel','bg/menu/select.jpg');if(bg){cover(bg,0,0,W,H);panel(0.5);}}
  txt('CHOISISSEZ VOTRE SENTINELLE',422,38,26,'#f2c46d','center',FONT,0);
- txt('Votre héros traversera les 10 époques jusqu’à Babylone.',422,66,12,'#d8c48f','center',UI,0);
+ txt('Votre héros traversera les 9 époques jusqu’à Babylone.',422,66,12,'#d8c48f','center',UI,0);
  for(const s of SEL)mini(s.i,s.x,s.y,s.w,s.h);
  button(BTN_GO,'COMBATTRE · '+HEROES[G.sel].name.toUpperCase(),true);
 }
@@ -1011,7 +1008,7 @@ const STORY=[
  {bg:9,d:'BABYLONE · 539 AV. J.-C.',t:['Mais une puissance venue de Babel brisa le Shofar','en quatorze éclats,','dispersés à travers les siècles.']},
  {bg:0,d:'L’HISTOIRE SE DÉCHIRE',t:['Sans son appel, le temps se fissure.','Pharaon, Amalek, Goliath, Nabuchodonosor…','les tyrans de chaque époque reviennent','pour effacer Israël de l’Histoire.']},
  {bg:5,d:'HUIT SENTINELLES',t:['Gardiens oubliés de Sion, huit héros','ont entendu le dernier écho du Shofar.','Tu es l’un d’eux.']},
- {bg:8,d:'DE L’ÉGYPTE À BABYLONE',t:['Une porte du temps s’ouvre devant toi.','Dix époques t’attendent.','Dans chacune, un maître des ténèbres garde un éclat.']},
+ {bg:8,d:'DE L’ÉGYPTE À BABYLONE',t:['Une porte du temps s’ouvre devant toi.','Neuf époques t’attendent.','Dans chacune, un maître des ténèbres garde un éclat.']},
  {bg:'menu',d:'TA MISSION',t:['Terrasse-les. Retrouve les quatorze éclats.','Rends sa voix au Shofar.','Que Sion se lève !']}
 ];
 function drawStory(){
@@ -1038,7 +1035,7 @@ function drawTitle(){
  txt('DE SION',422,158,54,'#f2c46d','center',FONT,7);
  txt('Sentinels of Zion · De siècle en siècle, le Shofar appelle',422,206,14,'#f6efe0','center',UI,4);
  if(Math.floor(G.f/30)%2===0)txt('TOUCHEZ POUR COMMENCER',422,286,20,'#fff1c4','center',UI,5);
- txt('14 éclats du Shofar à retrouver · 10 époques · 8 héros',422,340,12,'#e2c98c','center',UI,3);
+ txt('13 éclats du Shofar à retrouver · 9 époques · 8 héros',422,340,12,'#e2c98c','center',UI,3);
 }
 function drawShard(x,y,s){ctx.fillStyle='#f2c46d';ctx.strokeStyle='#0b0e1d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-18*s);ctx.lineTo(x+16*s,y+8*s);ctx.lineTo(x+9*s,y+44*s);ctx.lineTo(x-9*s,y+37*s);ctx.lineTo(x-16*s,y+6*s);ctx.closePath();ctx.fill();ctx.stroke();}
 function drawCine(){
@@ -1060,7 +1057,7 @@ function draw(){
  if(m==='bonus'||m==='bonusEnd'){
   drawBonus();controls();
   if(m==='bonusEnd'){panel(0.6);const b=G.bonus;
-   if(b.ok){txt('IDOLE BRISÉE !',422,120,44,'#f2c46d','center',FONT,6);drawShard(422,170,1.1);txt('Éclat bonus du Shofar · '+G.shards+' / 14',422,250,16,'#fff1c4','center',UI,4);}
+   if(b.ok){txt('IDOLE BRISÉE !',422,120,44,'#f2c46d','center',FONT,6);drawShard(422,170,1.1);txt('Éclat bonus du Shofar · '+G.shards+' / 13',422,250,16,'#fff1c4','center',UI,4);}
    else txt('TROP LENT… L’IDOLE RÉSISTE',422,150,28,'#ff7a5a','center',FONT,5);
    if(G.mt>50&&Math.floor(G.f/30)%2===0)txt('TOUCHEZ POUR CONTINUER',422,320,16,'#fff1c4','center',UI,4);}
   return;
@@ -1087,8 +1084,8 @@ function draw(){
   txt('LE SHOFAR RÉSONNE',422,80,48,'#f2c46d','center',FONT,6);
   txt('FIN DE '+me.name,422,130,14,'#e2c98c','center',UI,0);
   txt('Génération après génération, les Sentinelles veillent.',422,166,17,'#f2d9a0','center',UI,3);
-  for(let i=0;i<14;i++){drawShard(123+i*46,230,i<G.shards?0.7:0.35);}
-  txt(G.shards+' / 14 éclats du Shofar',422,300,16,'#fff1c4','center',UI,4);
+  for(let i=0;i<13;i++){drawShard(146+i*46,230,i<G.shards?0.7:0.35);}
+  txt(G.shards+' / 13 éclats du Shofar',422,300,16,'#fff1c4','center',UI,4);
   if(G.mt>120&&Math.floor(G.f/30)%2===0)txt('TOUCHEZ POUR REVENIR AU MENU',422,350,14,'#fff1c4','center',UI,4);
  }
 }
