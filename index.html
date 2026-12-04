@@ -1907,6 +1907,79 @@ function drawBanish(){
  filmFX(t/30);
  if(t>45&&Math.floor(G.f/30)%2===0)txt('touchez pour passer ›',W-18,H-12,10,'rgba(255,255,255,0.45)','right',UI,0);
 }
+/* ===== FIN EXCEPTIONNELLE ===== */
+const ENDF=2250;
+function endInit(){STP=[];G.cam=0;me.x=230;me.face=1;me.y=0;me.vx=0;me.st='idle';foe.x=-300;G.mt=0;}
+function endUpdate(){
+ const t=G.mt;stpStep();
+ if(t===2){STP=[];hornPre();menuImg('telaviv','bg/telaviv.jpg');}
+ for(let j=0;j<13;j++)if(t===40+j*18+40){const k=MORD[j],c=pieceC(k);tone(520+j*45,520+j*45,0.3,'sine',0.08);for(let i=0;i<8;i++){const a=Math.random()*6.283;stp(c[0],c[1],Math.cos(a)*2.5,Math.sin(a)*2.5,28,SHARDS[k].c[0],1.6,0,1);}}
+ if(t===330)snd('whoosh');if(t===560)shofarBlast('gedola',0,0.26);
+ if(t===1000||t===1180)shofarBlast('short',0,0.16);
+ if(t===1432){snd('tele');stp(0,0,0,0,1,'#fff',1,0,1);}
+ if(t===1470)sayLine('_narr','Tel Aviv, aujourd’hui. Le Shofar est entier, et son appel traverse les siècles.',true);
+ if(t===1560)shofarBlast('gedola',0,0.24);
+ if(t===1700){const k=voxKey(me);if(k)sayLine(k,'Am Israël Haï !',false);}
+ if(t>=1600&&t<ENDF-140&&(t-1600)%22===0){const x=Math.random()<0.5?660+Math.random()*160:300+Math.random()*120,y=60+Math.random()*90,cols=['#ffffff','#6fb7ff','#ffd27a','#1f5fff'],c=cols[Math.floor(Math.random()*4)];noise(0.25,0.12);tone(90,40,0.4,'sine',0.12);
+  for(let i=0;i<64;i++){const a=i/64*6.283,v=1.8+Math.random()*1.8;stp(x,y,Math.cos(a)*v,Math.sin(a)*v,60+Math.random()*25,c,2.4,0.035,1);}}
+ if(t===1900)snd('win');
+}
+function drawEnd(){
+ const t=G.mt;ctx.fillStyle='#04060f';ctx.fillRect(0,0,W,H);
+ const got=G.got||[];
+ if(t<820){
+  stars(1);
+  if(t>560){const a=clamp((t-560)/60,0,1);ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(HC[0],HC[1]);ctx.rotate(t*0.004);for(let i=0;i<14;i++){ctx.rotate(6.2832/14);ctx.fillStyle='rgba(255,226,150,'+0.07*a+')';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(560,-32);ctx.lineTo(560,32);ctx.fill();}ctx.restore();}
+  const pc=[];
+  for(let k=0;k<13;k++){const ta=40+MORD.indexOf(k)*18,e=ease(clamp((t-ta)/40,0,1)),d=pieceDir(k),dist=(1-e)*(1-e)*820;pc.push({dx:d[0]*dist,dy:d[1]*dist,rot:(1-e)*(rr(k,5)-0.5)*5,sc:0.5+0.5*e,a:clamp((t-ta)/8,0,1)*(got[k]?1:0.35),glow:e<1?16:(t<540?6:0),gc:SHARDS[k].c[0]});}
+  if(t<560)drawRealHorn({pc,seams:t>=330?clamp((t-330)/150,0,1):0});
+  else drawRealHorn({kin:1,dy:Math.sin(t*0.03)*4,kglow:0.5+0.5*Math.sin(t*0.08)});
+  stpDraw();
+  // nom du dernier éclat apparu
+  if(t<300){const k=clamp(Math.floor((t-40)/17),0,12);if(t>=40){ctx.globalAlpha=0.9;txt(SHARDS[k].n,422,H-62,18,'#f2d9a0','center',UI,4);ctx.globalAlpha=1;}}
+  if(t>=580&&t<800)txt('LE SHOFAR EST ENTIER',422,330,34,'#f2c46d','center',FONT,6);
+  if(t>=540&&t<560){ctx.fillStyle='rgba(255,255,255,'+(1-(t-540)/20)+')';ctx.fillRect(0,0,W,H);}
+ }else if(t<1430){
+  // montage des époques
+  const n=STAGES.length,seg=Math.max(40,Math.floor(610/n)),i=Math.min(n-1,Math.floor((t-820)/seg)),f=(t-820)%seg,ia=clamp(f/12,0,1)*clamp((seg-f)/12,0,1);
+  const im=BGI[i];ctx.globalAlpha=ia;
+  if(im&&im.complete&&im.naturalWidth){const sc=1+0.08*f/seg,h=im.naturalHeight*(W/im.naturalWidth)*sc;ctx.drawImage(im,(W-W*sc)/2,(H-h)/2,W*sc,h);}
+  ctx.globalAlpha=1;
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,0.35)');g.addColorStop(1,'rgba(0,0,0,0.65)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=ia;txt(STAGES[i].name.toUpperCase(),422,H-70,26,'#f2d9a0','center',FONT,5);txt(fmtYr(STAGES[i].yr),422,H-44,16,'#fff1c4','center',UI,4);ctx.globalAlpha=1;
+  // onde du Shofar
+  for(let r=0;r<3;r++){const k=((t*0.012+r/3)%1);ctx.strokeStyle='rgba(255,226,140,'+(0.5*(1-k))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(422,60,20+k*420,0,7);ctx.stroke();}
+  ctx.save();ctx.translate(422,72);ctx.scale(0.32,0.32);ctx.translate(-HC[0],-HC[1]);drawRealHorn({kin:1,kglow:1});ctx.restore();
+ }else if(t<ENDF-120){
+  // épilogue : Tel Aviv, aujourd'hui
+  const im=menuImg('telaviv','bg/telaviv.jpg'),a=ease(clamp((t-1430)/50,0,1));
+  if(im){ctx.save();const z=1.06-0.06*clamp((t-1430)/700,0,1);ctx.translate(422,195);ctx.scale(z,z);ctx.translate(-422,-195);cover(im,0,0,W,H);ctx.restore();}
+  const gg=ctx.createLinearGradient(0,0,0,H);gg.addColorStop(0,'rgba(10,6,30,0.25)');gg.addColorStop(1,'rgba(0,0,0,0.45)');ctx.fillStyle=gg;ctx.fillRect(0,0,W,H);
+  const SX=560,SY=112+Math.sin(t*0.03)*4,SC=0.2,bp=hpt(HORN.bell),bx=SX+(bp[0]-HC[0])*SC,by=SY+(bp[1]-HC[1])*SC;
+  {const gl=ctx.createRadialGradient(SX,SY,5,SX,SY,120);gl.addColorStop(0,'rgba(255,214,120,0.35)');gl.addColorStop(1,'rgba(255,214,120,0)');ctx.fillStyle=gl;ctx.fillRect(SX-120,SY-120,240,240);}
+  ctx.save();ctx.translate(SX,SY);ctx.scale(SC,SC);ctx.translate(-HC[0],-HC[1]);drawRealHorn({kin:1,kglow:1});ctx.restore();
+  if(t>1560)for(let r=0;r<4;r++){const k=((t-1560)*0.008+r/4)%1;ctx.strokeStyle='rgba(255,226,150,'+0.45*(1-k)+')';ctx.lineWidth=3*(1-k)+0.5;ctx.beginPath();ctx.arc(bx,by,6+k*320,-1.0,0.7);ctx.stroke();}
+  drawFighter(me);
+  stpDraw();
+  if(t>=1640){const k=ease(clamp((t-1640)/40,0,1));ctx.save();ctx.globalAlpha=k;ctx.translate(422,64);ctx.scale(0.8+0.2*k,0.8+0.2*k);txt('AM ISRAËL HAÏ',0,0,42,'#fff1c4','center',FONT,9);ctx.restore();ctx.globalAlpha=1;}
+  const L=['Tel Aviv, aujourd’hui. Le Shofar est entier.','Son appel traverse les siècles.','Tant qu’il y aura des Sentinelles, Sion ne sera jamais seule.'],b=1720;
+  ctx.fillStyle='rgba(0,0,0,0.45)';if(t>b)ctx.fillRect(0,H-96,W,96);
+  for(let i=0;i<L.length;i++){const k=t-(b+i*90),n=Math.floor(clamp(k/1.2,0,L[i].length));if(k>0)txt(L[i].slice(0,n),422,H-66+i*24,16,'#fff1c4','center',UI,5);}
+  if(t<1452){ctx.fillStyle='rgba(255,255,255,'+(1-(t-1430)/22)+')';ctx.fillRect(0,0,W,H);}
+ }else{
+  // générique final
+  const a=ease(clamp((t-(ENDF-120))/60,0,1));ctx.fillStyle='rgba(4,6,15,'+a+')';ctx.fillRect(0,0,W,H);
+  if(a>0.2){stars(a);
+   txt('LES SENTINELLES DE SION',422,86,38,'#f2c46d','center',FONT,6);
+   txt('FIN · '+me.name,422,120,14,'#e2c98c','center',UI,0);
+   for(let k=0;k<13;k++)drawShard(146+k*46,150,0.62,k,got[k]?1:0.25);
+   txt(G.shards+' / 13 éclats du Shofar réunis',422,248,15,'#fff1c4','center',UI,4);
+   txt('Un nouvel appel retentit dans le lointain…',422,290,15,'#d8c48f','center',UI,3);
+   if(t>ENDF+60&&Math.floor(G.f/30)%2===0)txt('TOUCHEZ POUR REVENIR AU MENU',422,346,14,'#fff1c4','center',UI,4);}
+ }
+ filmFX(t/40);
+ if(t<ENDF-120&&Math.floor(G.f/30)%2===0)txt('touchez pour passer ›',W-18,H-12,10,'rgba(255,255,255,0.45)','right',UI,0);
+}
 function drawCine(){
  const c=G.cine;if(!c)return;
  const k=clamp(c.t/10,0,1);
