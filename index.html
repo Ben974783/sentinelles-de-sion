@@ -11,7 +11,7 @@ canvas{transform-origin:50% 50%}
 <div id="wrap"><canvas id="c" aria-label="Les Sentinelles de Sion, jeu de combat"></canvas></div>
 <script>
 (function(){
-const W=844,H=390,WW=1052,GY=318,GRAV=0.7;
+const W=844,H=390,WW=1052,GY=318,GRAV=0.9,JMUL=1.45,SIZE=1.12;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 cv.width=W*2;cv.height=H*2;
 let ROT=false;
@@ -157,12 +157,12 @@ const IDLE=()=>({dir:0,up:0,down:0,guard:0,do:null});
 function applyHero(i){
  const h=HEROES[i];G.hero=i;
  ensureSprites(h.name);
- Object.assign(me,{name:h.name.toUpperCase(),max:h.hp,spd:h.spd,jv:h.jv,sc:h.sc,hw:h.hw,pal:h.pal,sp:h.sp,dm:1,acc:h.acc,supName:h.sup,style:'hero'});
+ Object.assign(me,{name:h.name.toUpperCase(),max:h.hp,spd:h.spd,jv:h.jv*JMUL,sc:h.sc*SIZE,hw:Math.round(h.hw*SIZE),pal:h.pal,sp:h.sp,dm:1,acc:h.acc,supName:h.sup,style:'hero'});
 }
 const DIF=[{n:'FACILE',s:'Disciple',d:'Ennemis plus fragiles, coups légers',hp:0.75,dm:0.75,img:'bg/menu/facile.webp'},{n:'NORMAL',s:'Guerrier',d:'L’équilibre voulu du jeu',hp:1,dm:1,img:'bg/menu/normal.webp'},{n:'DIFFICILE',s:'Sentinelle',d:'Ennemis robustes, coups durs',hp:1.3,dm:1.25,img:'bg/menu/difficile.webp'}];
 G.dif=1;
 function applyEnemy(c){
- Object.assign(foe,{name:c.name,max:Math.round(c.hp*DIF[G.dif].hp),spd:c.spd,jv:0,sc:c.sc,hw:c.hw,dm:c.dm,pal:c.pal,sp:c.sp,style:c.style,ag:c.ag,spear:!!c.spear,big:!!c.big,acc:'#a82a1a',title:c.title,spr:c.spr||null,ss:c.ss||0});foe.full=!!(c.spr&&SPRDATA[c.spr]&&SPRDATA[c.spr].p2);foe.usedSup=0;foe.supName=c.supName||null;foe.jv=c.spr?(c.big?9:10.5):0;
+ Object.assign(foe,{name:c.name,max:Math.round(c.hp*DIF[G.dif].hp),spd:c.spd,jv:0,sc:c.sc*SIZE,hw:Math.round(c.hw*SIZE),dm:c.dm,pal:c.pal,sp:c.sp,style:c.style,ag:c.ag,spear:!!c.spear,big:!!c.big,acc:'#a82a1a',title:c.title,spr:c.spr||null,ss:(c.ss||0)*SIZE});foe.full=!!(c.spr&&SPRDATA[c.spr]&&SPRDATA[c.spr].p2);foe.usedSup=0;foe.supName=c.supName||null;foe.jv=c.spr?(c.big?9:10.5)*JMUL:0;
  if(c.spr)ensureSprites(c.spr);
 }
 const getA=(f,n)=>n==='sp'?f.sp:n==='super'?{su:20,ac:8,re:30,dmg:SUPERDMG[f.slv],rng:380,lvl:'any',kb:16,gain:0,stun:42,hs:16}:AT[n];
@@ -236,13 +236,13 @@ function damage(att,def,A,blocked,own){
 function tryHit(att,def,A){
  if(def.down>0||def.inv)return false;
  if(A.lvl==='throw'){
-  const d=Math.abs(def.x-att.x);if(d>A.rng+att.hw+def.hw||def.y>0||def.stun>0||def.ko)return false;
+  const d=Math.abs(def.x-att.x);if(d>A.rng*SIZE+att.hw+def.hw||def.y>0||def.stun>0||def.ko)return false;
   damage(att,def,A,false);if(!def.ko){def.x=clamp(att.x-att.face*58,26,WW-26);def.thrown=1;}G.shake=12;return true;
  }
  const dx=(def.x-att.x)*att.face;
- if(dx<-12||dx>A.rng+def.hw)return false;
+ if(dx<-12||dx>A.rng*SIZE+def.hw)return false;
  if(A.lvl!=='any'){
-  if(Math.abs(att.y-def.y)>(A.lvl==='over'?96:A.aa?140:62))return false;
+  if(Math.abs(att.y-def.y)>(A.lvl==='over'?112:A.aa?160:70))return false;
   if(A.lvl==='low'&&(def.y>26||att.y>26))return false;
   if(A.lvl==='high'&&def.crouch&&def.y<5)return false;
  }
@@ -301,7 +301,7 @@ function update(f,c,o){
   if(A.kind==='rush'&&f.t>=A.su&&f.t<A.su+A.ac){f.vx=f.face*A.speed;}
   else if(A.kind==='dashf'&&f.t>=A.su&&f.t<A.su+A.ac){f.vx=f.face*7.2;}
   else if(A.kind==='dashb'&&f.t>=A.su&&f.t<A.su+A.ac){f.vx=-f.face*6;}
-  else if(A.kind==='rise'&&f.t===A.su){f.vy=12.5;f.vx=f.face*1.6;snd('jump');}
+  else if(A.kind==='rise'&&f.t===A.su){f.vy=15;f.vx=f.face*1.6;snd('jump');}
   else if(f.y<=0)f.vx*=0.8;
   if(A.kind==='blink'&&f.t===A.su){const s=o.x>=f.x?1:-1;f.x=clamp(o.x+s*(o.hw+30),26,WW-26);f.face=-s;f.hit=false;spark(f.x,GY-f.y-50,'#d9a0ff',14);}
   if(A.kind==='pillar'&&f.t===A.su){PL.push({x:o.x,t:0,owner:f,A});snd('shot');}
