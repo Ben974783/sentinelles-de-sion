@@ -33,7 +33,7 @@ function fit(){
  if(ROT){cv.style.position='absolute';cv.style.left='50%';cv.style.top='50%';cv.style.transform='translate(-50%,-50%) rotate(90deg)';}
  else{cv.style.position='';cv.style.left='';cv.style.top='';cv.style.transform='';}
 }
-window.addEventListener('resize',fit);window.addEventListener('orientationchange',()=>{setTimeout(fit,100);setTimeout(fit,500);});if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);setInterval(fit,700);fit();
+window.addEventListener('resize',fit);window.addEventListener('orientationchange',()=>{setTimeout(fit,100);setTimeout(fit,500);});if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);if(typeof setInterval!=='undefined')setInterval(fit,700);fit();
 const FONT="'Cinzel',Georgia,serif",UI="'Inter',system-ui,sans-serif";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd=(a,b)=>a+Math.random()*(b-a);
