@@ -1460,6 +1460,9 @@ function drawRealHorn(o){
    ctx.shadowColor='#ffb347';ctx.shadowBlur=12;ctx.strokeStyle='rgba(255,226,160,0.95)';ctx.lineWidth=1.1;polyPart(HORN.cr[k],u);ctx.restore();}}
  ctx.restore();ctx.globalAlpha=1;
 }
+const GEMC=['#8a1a1a','#c8d84a','#1fa860','#1f8a8a','#1f3a9a','#f4f8ff','#9ad0f0','#9a9aa0','#8a3ac8','#7ac8b8','#141414','#c86a3a'];
+function hornGems(tt,dy){const ks=[...HORN.p.keys()].sort((a,b)=>pieceC(a)[0]-pieceC(b)[0]);
+ ks.forEach((k,i)=>{const a=clamp((tt-i*6)/12,0,1);if(a<=0)return;const c=pieceC(k);ctx.save();ctx.globalAlpha=a;ctx.shadowColor=GEMC[i];ctx.shadowBlur=12+6*Math.sin(G.f*0.1+i);ctx.fillStyle='#d8a838';ctx.beginPath();ctx.ellipse(c[0],c[1]+dy-4,7,6,0,0,6.283);ctx.fill();ctx.fillStyle=GEMC[i];ctx.beginPath();ctx.ellipse(c[0],c[1]+dy-4,5,4.3,0,0,6.283);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,0.7)';ctx.beginPath();ctx.arc(c[0]-1.5,c[1]+dy-5.5,1.3,0,6.283);ctx.fill();ctx.restore();});}
 /* Particules de la cinématique */
 let STP=[];
 function stp(x,y,vx,vy,l,c,s,g,kind){STP.push({x,y,vx,vy,l,m:l,c,s,g:g==null?0.12:g,k:kind||0});}
@@ -1492,17 +1495,21 @@ function shofarBlast(kind,delay,vol){try{if(!AC)return;
 
 const MORD=[11,0,6,3,9,1,5,7,10,2,8,4];
 const STORY=[
- {sc:'horn',min:300,d:'DEPUIS L’AUBE DES TEMPS',t:['Depuis l’aube des temps, le Shofar de Sion appelle Israël à se lever.','Chaque fois que l’ombre menaçait, son souffle réveillait les courageux.']},
- {sc:'break',min:380,d:'BABYLONE · 539 AV. J.-C.',t:['Mais le Roi de Babel a brisé le Shofar en douze éclats, comme les douze tribus,','et les a dispersés à travers les siècles.']},
- {sc:'tyrants',d:'L’HISTOIRE SE DÉCHIRE',t:['Sans son appel, le temps se fissure.','Pharaon, Amalek, Goliath, Nabuchodonosor… les tyrans reviennent','pour effacer Israël de l’Histoire.']},
- {sc:'heroes',d:'HUIT SENTINELLES',t:['Huit gardiens de Sion ont entendu le dernier écho du Shofar.','Tu es l’un d’eux.']},
- {sc:'eras',d:'NEUF ÉPOQUES',t:['Une porte du temps s’ouvre devant toi.','De l’Égypte des pharaons jusqu’à Babylone, neuf époques t’attendent.','Dans chacune, un tyran garde un éclat.']},
- {sc:'mission',min:440,d:'TA MISSION',t:['Terrasse-les. Retrouve les douze éclats. Rends sa voix au Shofar.','Que Sion se lève !']}
+ {img:1,min:330,d:'MONT MORIAH',t:['Au mont Moriah, un bélier fut pris par les cornes.']},
+ {img:2,min:330,d:'LE SINAÏ',t:['Sa corne gauche résonna au Sinaï.','La droite fut gardée pour un jour plus grand.']},
+ {img:3,min:330,d:'LE TEMPLE DE JÉRUSALEM',t:['Des siècles plus tard, le Grand Prêtre la fit sortir du Temple.']},
+ {img:4,min:330,d:'LE SHOFAR DE L’ALLIANCE',t:['Douze pierres, douze tribus, un seul souffle.']},
+ {img:5,min:330,d:'LES DOUZE TRIBUS',t:['Tant que les douze pierres brillaient ensemble,','nul ne pouvait effacer Israël de l’Histoire.']},
+ {img:6,min:330,d:'BABYLONE',t:['Mais le Roi de Babel voulut confondre les tribus,','comme il avait confondu les langues.']},
+ {img:7,min:330,d:'LA BRISURE',t:['Il brisa le Shofar et dispersa les douze pierres','à travers les siècles.']},
+ {img:8,min:330,d:'LA PORTE DU TEMPS',t:['Chaque pierre fut confiée à un tyran de son époque.','Lui garda celle de Lévi.']},
+ {sc:'cast',min:420,d:'LES SENTINELLES',t:['Neuf tyrans gardent les pierres.','Huit Sentinelles se lèvent pour les reprendre.']},
+ {sc:'mission',min:440,d:'TA MISSION',t:['Quand la dernière pierre retrouvera sa place, le Shofar sonnera.','Que Sion se lève !']}
 ];
 const ST_CPS=0.75; /* caractères par image pour les sous-titres */
 function storyLen(P){return P.t.join(' ').length;}
 function storyGo(pg){
- G.pg=pg;G.mt=0;G.svd=false;G.sva=false;STP=[];G.bolt=null;G.shake=0;hornPre();
+ G.pg=pg;G.mt=0;G.svd=false;G.sva=false;STP=[];G.bolt=null;G.shake=0;hornPre();for(let k=pg;k<Math.min(STORY.length,pg+2);k++)if(STORY[k].img)menuImg('ba'+STORY[k].img,'story/ba'+String(STORY[k].img).padStart(2,'0')+'.jpg');
  const P=STORY[pg];
  G.sva=sayLine('_narr',P.t.join(' '),true,()=>{G.svd=true;});
 }
@@ -1513,6 +1520,11 @@ function storyStep(){
  if(done){G.hold=(G.hold||0)+1;if(G.hold>70){G.hold=0;if(G.pg<STORY.length-1)storyGo(G.pg+1);else storyEnd();}}else G.hold=0;
  const sc=P.sc,t=G.mt;if(G.shake>0)G.shake*=0.88;
  stpStep();
+ if(P.img===2&&t===40)shofarBlast('tekia',0,0.14);
+ if(P.img===4&&t===30)shofarBlast('tekia',0,0.2);
+ if(P.img===7&&t===12){noise(1.2,0.4);tone(80,28,1.2,'sawtooth',0.3);G.shake=14;}
+ if(P.img===6&&t===20){noise(1.4,0.15);tone(60,40,1.5,'sawtooth',0.08);}
+ if(sc==='cast'&&t%22===10&&t<380)snd('ui');
  if(sc==='horn'){
   if(t===60)shofarBlast('tekia');
   if(t%4===0)stp(Math.random()*W,300,(Math.random()-0.5)*0.3,-0.4-Math.random()*0.5,200,'rgba(255,220,150,0.8)',1.6,-0.001,1);
@@ -1555,7 +1567,17 @@ function drawStory(){
  ctx.save();if(G.shake>0.5)ctx.translate((Math.random()-0.5)*G.shake,(Math.random()-0.5)*G.shake);
  const kb=(im,a,z0)=>{if(im&&im.complete&&im.naturalWidth){ctx.save();ctx.globalAlpha=a;const z=(z0||1)+Math.min(t,900)*0.00016;ctx.translate(422,195);ctx.scale(z,z);ctx.translate(-422,-195);cover(im,0,0,W,H);ctx.restore();}};
  const fadeIn=u(t/30);
- if(sc==='horn'){
+ if(P.img){
+  const im=menuImg('ba'+P.img,'story/ba'+String(P.img).padStart(2,'0')+'.jpg');
+  if(im){ctx.save();const z=1.02+Math.min(t,420)*0.00022,px=(P.img%2?1:-1)*Math.min(t,420)*0.04;ctx.translate(422+px,195);ctx.scale(z,z);ctx.translate(-422,-195);cover(im,0,0,W,H);ctx.restore();}
+  if(P.img===7&&t<20){ctx.fillStyle='rgba(255,250,235,'+(1-t/20)+')';ctx.fillRect(0,0,W,H);}
+ }else if(sc==='cast'){
+  kb(menuImg('ba8','story/ba08.jpg'),0.35*fadeIn);ctx.fillStyle='rgba(4,3,12,0.45)';ctx.fillRect(0,0,W,H);
+  const B=['Ramses','Amalek','Goliath','Nabuchodonosor','Haman','Antiochus','Flavius_Silva','Maitre_des_Tunnels','Roi_de_Babel'],Hs=HEROES.map(h=>h.name);
+  const sw=dsk(t,190,215);
+  B.forEach((k,i)=>{const a=u((t-6-i*12)/14)*(1-sw);if(a<=0)return;const x=62+i*90,y=150;ctx.save();ctx.shadowColor='#ff3a1a';ctx.shadowBlur=14*a;card(k,x,y,84,a,'rgba(120,0,0,0.15)');ctx.restore();ctx.strokeStyle='rgba(255,90,60,'+a+')';ctx.lineWidth=2;ctx.strokeRect(x-42,y-42,84,84);});
+  Hs.forEach((k,i)=>{const a=u((t-215-i*12)/14);if(a<=0)return;const x=74+i*99,y=150-(1-ease(a))*20;ctx.save();ctx.shadowColor='#ffd27a';ctx.shadowBlur=14*a;card(k,x,y,90,a);ctx.restore();ctx.strokeStyle='rgba(242,196,109,'+a+')';ctx.lineWidth=2;ctx.strokeRect(x-45,y-45,90,90);ctx.globalAlpha=a;txt(k.toUpperCase(),x,y+60,10,'#f2c46d','center',FONT,3);ctx.globalAlpha=1;});
+ }else if(sc==='horn'){
   kb(menuImg('title','bg/menu/title.jpg'),0.5*fadeIn);
   ctx.fillStyle='rgba(10,6,2,0.35)';ctx.fillRect(0,0,W,H);
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(620,-40);ctx.rotate(0.5+Math.sin(t*0.004)*0.05);
@@ -1627,18 +1649,20 @@ function drawStory(){
   const lift=t>=TB?-ease(u((t-TB)/60))*12+Math.sin(t*0.03)*3:0;
   if(t<TB)drawRealHorn({pc,dy:lift,seams:t>=TA?u((t-TA)/40):0});
   else drawRealHorn({dy:lift,kin:1,kglow:0.5+0.5*Math.sin(t*0.08)});
+  if(t>=TB)hornGems(t-TB,lift);
   if(t>=TB-4&&t<TB+18){ctx.fillStyle='rgba(255,246,220,'+(t<TB?(t-TB+4)/4:1-(t-TB)/18)+')';ctx.fillRect(0,0,W,H);}
   if(t>=TB){const B=HORN.bell,bp=hpt(B),ba=Math.atan2(B[3],B[2]);for(let i=0;i<7;i++){const r=(t-TB)*2.6-i*30;if(r<=0||r>360)continue;ctx.strokeStyle='rgba(255,236,190,'+0.55*(1-r/360)+')';ctx.lineWidth=3*(1-r/360)+0.5;ctx.beginPath();ctx.arc(bp[0],bp[1]+lift,r,ba-0.6,ba+0.6);ctx.stroke();}}
   stpDraw();
  }
  ctx.restore();
  /* bandes cinéma + sous-titres */
- ctx.fillStyle='#000';ctx.fillRect(0,0,W,40);ctx.fillRect(0,300,W,90);
+ if(P.img){const g=ctx.createLinearGradient(0,240,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(0.45,'rgba(0,0,0,0.7)');g.addColorStop(1,'rgba(0,0,0,0.92)');ctx.fillStyle=g;ctx.fillRect(0,240,W,H-240);const g2=ctx.createLinearGradient(0,0,0,46);g2.addColorStop(0,'rgba(0,0,0,0.75)');g2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g2;ctx.fillRect(0,0,W,46);}
+ else{ctx.fillStyle='#000';ctx.fillRect(0,0,W,40);ctx.fillRect(0,300,W,90);}
  ctx.globalAlpha=fadeIn;txt(P.d,422,27,15,'#f2c46d','center',FONT,4);ctx.globalAlpha=1;
  let n=Math.floor(t*ST_CPS),y=P.t.length>2?320:332;
  for(const line of P.t){const part=line.substring(0,Math.max(0,Math.min(line.length,n)));n-=line.length+1;txt(part,422,y,16,'#fff1c4','center',UI,4);y+=22;}
  txt('Passer ›',832,26,12,'#d8c48f','right',UI,3);
- for(let i=0;i<STORY.length;i++){ctx.fillStyle=i===G.pg?'#f2c46d':'rgba(255,255,255,0.3)';ctx.fillRect(380+i*14,383,8,3);}
+ for(let i=0;i<STORY.length;i++){ctx.fillStyle=i===G.pg?'#f2c46d':'rgba(255,255,255,0.3)';ctx.fillRect(352+i*14,383,8,3);}
  if(t<14){ctx.fillStyle='rgba(0,0,0,'+(1-t/14)+')';ctx.fillRect(0,0,W,H);}
 }
 function modePanel(B,kind,hot){
