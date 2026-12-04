@@ -474,9 +474,36 @@ function hitCtl(x,y){if(x<205&&y>170)return 'joy';let best=null,bd=1e9;for(const
 /* --- menus --- */
 const SEL=[];for(let i=0;i<8;i++)SEL.push({i,x:46+(i%4)*188,y:92+Math.floor(i/4)*118,w:176,h:108});
 const BTN_GO={x:292,y:336,w:260,h:40};
+const BTN_HIS={x:212,y:252,w:200,h:46},BTN_ARC={x:432,y:252,w:200,h:46};
+const OPP=[];for(let i=0;i<10;i++)OPP.push({i,x:30+(i%5)*160,y:88+Math.floor(i/5)*122,w:148,h:112});
+const BTN_RES=[{x:118,y:300,w:190,h:42,k:'re'},{x:327,y:300,w:190,h:42,k:'op'},{x:536,y:300,w:190,h:42,k:'me'}];
+const hitB=(b,x,y)=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
+function startArcade(){
+ applyHero(G.sel);G.dead=[];G.reselect=false;G.got=[];G.shards=0;G.phase=1;me.sup=0;
+ G.stage=G.osel===9?((Math.random()*STAGES.length)|0):G.osel;G.arcRand=G.osel===9;
+ snd('shofar');startFight();
+}
 function uiTap(x,y){
  const m=G.mode;
- if(m==='title'){G.mode='story';G.mt=0;G.pg=0;snd('shofar');return true;}
+ if(m==='title'){
+  if(hitB(BTN_ARC,x,y)){G.gm='arcade';G.mode='select';G.mt=0;G.reselect=false;snd('shofar');return true;}
+  if(hitB(BTN_HIS,x,y)||(x===0&&y===0)){G.gm='story';G.mode='story';G.mt=0;G.pg=0;snd('shofar');return true;}
+  return true;
+ }
+ if(m==='opp'){
+  for(const o of OPP)if(hitB(o,x,y)){G.osel=o.i;snd('ui');return true;}
+  if(hitB(BTN_GO,x,y)){snd('ui');G.mode='diff';G.mt=0;return true;}
+  if(x<80&&y<50){G.mode='select';G.mt=0;return true;}
+  return true;
+ }
+ if(m==='arcres'&&G.mt>40){
+  for(const b of BTN_RES)if(hitB(b,x,y)){snd('ui');
+   if(b.k==='re'){if(G.arcRand)G.stage=(Math.random()*STAGES.length)|0;me.sup=0;startFight();}
+   else if(b.k==='op'){G.mode='opp';G.mt=0;}
+   else{G.mode='title';G.mt=0;}
+   return true;}
+  return true;
+ }
  if(m==='story'){
   if(x>690&&y<44){G.mode='select';G.mt=0;snd('ui');return true;}
   const P=STORY[G.pg],len=P.t.join('\n').length;
@@ -486,12 +513,12 @@ function uiTap(x,y){
  }
  if(m==='select'){
   for(const s of SEL)if(x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h){if(G.reselect&&G.dead.includes(s.i)){snd('no');return true;}G.sel=s.i;snd('ui');return true;}
-  if(x>=BTN_GO.x&&x<=BTN_GO.x+BTN_GO.w&&y>=BTN_GO.y&&y<=BTN_GO.y+BTN_GO.h){if(G.reselect){resumeWith(G.sel);return true;}snd('ui');G.mode='diff';G.mt=0;return true;}
+  if(x>=BTN_GO.x&&x<=BTN_GO.x+BTN_GO.w&&y>=BTN_GO.y&&y<=BTN_GO.y+BTN_GO.h){if(G.reselect){resumeWith(G.sel);return true;}snd('ui');if(G.gm==='arcade'){G.mode='opp';G.mt=0;if(G.osel==null)G.osel=9;}else{G.mode='diff';G.mt=0;}return true;}
   return true;
  }
  if(m==='diff'){
-  for(let i=0;i<3;i++){const b=DBOX(i);if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){G.dif=i;snd('shofar');startRun(G.sel);return true;}}
-  if(x<80&&y<50){G.mode='select';return true;}
+  for(let i=0;i<3;i++){const b=DBOX(i);if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){G.dif=i;snd('shofar');if(G.gm==='arcade')startArcade();else startRun(G.sel);return true;}}
+  if(x<80&&y<50){G.mode=G.gm==='arcade'?'opp':'select';return true;}
   return true;
  }
  if(m==='tele'||m==='versus'){if(G.mt>40)skipScreen();return true;}
@@ -532,9 +559,10 @@ window.addEventListener('keydown',e=>{
  const k=(e.key||'').toLowerCase();
  if(e.repeat)return;
  if(G.mode==='select'&&(k==='arrowright'||k==='arrowleft')){do{G.sel=(G.sel+(k==='arrowright'?1:7))%8;}while(G.reselect&&G.dead.includes(G.sel));return;}
+ if(G.mode==='opp'&&(k==='arrowright'||k==='arrowleft')){G.osel=((G.osel??9)+(k==='arrowright'?1:9))%10;return;}
  if(G.mode==='diff'&&(k==='arrowright'||k==='arrowleft')){G.dif=(G.dif+(k==='arrowright'?1:2))%3;return;}
  if(G.mode!=='fight'&&G.mode!=='intro'&&G.mode!=='bonus'&&(k==='enter'||k===' ')){e.preventDefault();audio();
-  if(G.mode==='select'){if(G.reselect)resumeWith(G.sel);else{G.mode='diff';G.mt=0;}}else if(G.mode==='diff'){startRun(G.sel);}else uiTap(0,0);return;}
+  if(G.mode==='select'){if(G.reselect)resumeWith(G.sel);else if(G.gm==='arcade'){G.mode='opp';G.mt=0;if(G.osel==null)G.osel=9;}else{G.mode='diff';G.mt=0;}}else if(G.mode==='opp'){G.mode='diff';G.mt=0;}else if(G.mode==='diff'){if(G.gm==='arcade')startArcade();else startRun(G.sel);}else if(G.mode==='arcres'){me.sup=0;startFight();}else uiTap(0,0);return;}
  const n=KM[k];if(!n)return;
  e.preventDefault();audio();
  ptr.set('k'+e.key,n);setHeld();pressName(n);
@@ -546,6 +574,7 @@ function endRound(){
  const w=G.winner,i=w===me?0:1;
  G.wins[i]++;
  if(G.wins[i]>=G.need){
+  if(G.gm==='arcade'){G.mode='arcres';G.mt=0;G.arcWin=i===0;snd(i===0?'win':'lose');return;}
   if(i===0){G.mode=G.phase===1?'banish':'clear';G.mt=0;if(G.mode==='clear')snd('win');}
   else{G.mode='over';G.mt=0;snd('lose');}
  }else{G.round++;resetRound();}
@@ -573,7 +602,7 @@ function afterBonus(){nextStage();}
 function step(){
  G.f++;G.mt++;
  if(G.flash>0)G.flash--;
- if(G.mode==='title'||G.mode==='select'||G.mode==='diff'||G.mode==='story')return;
+ if(G.mode==='title'||G.mode==='select'||G.mode==='diff'||G.mode==='story'||G.mode==='opp'||G.mode==='arcres')return;
  if(G.shake>0)G.shake*=0.85;
  for(const p of FX){p.x+=p.vx;p.y+=p.vy;p.vy+=0.3;p.l--;}FX=FX.filter(p=>p.l>0);
  for(const t of TX){t.y-=0.6;t.l--;}TX=TX.filter(t=>t.l>0);
@@ -1143,6 +1172,24 @@ function mini(i,x,y,w,h){
 const MI={};function menuImg(k,src){if(typeof Image==='undefined')return null;if(!MI[k]){const im=new Image();im.src=src;MI[k]=im;}const im=MI[k];return im.complete&&im.naturalWidth?im:null;}
 function cover(im,x,y,w,h){const r=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/r,sh=h/r;ctx.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,x,y,w,h);}
 const DBOX=i=>({x:40+i*263,y:96,w:240,h:230});
+function drawOpp(){
+ ctx.fillStyle='#0b0f24';ctx.fillRect(0,0,W,H);
+ {const bg=menuImg('sel','bg/menu/select.jpg');if(bg){cover(bg,0,0,W,H);panel(0.6);}}
+ txt('CHOISIS TON ADVERSAIRE',422,38,26,'#f2c46d','center',FONT,0);
+ txt('Mode Arcade · '+HEROES[G.sel].name+' contre…',422,66,12,'#d8c48f','center',UI,0);
+ for(const o of OPP){
+  const on=G.osel===o.i;ctx.save();ctx.beginPath();ctx.rect(o.x,o.y,o.w,o.h);ctx.clip();
+  ctx.fillStyle=on?'rgba(120,30,20,0.9)':'rgba(20,14,30,0.85)';ctx.fillRect(o.x,o.y,o.w,o.h);
+  if(o.i<9){const c=FIGHTS[o.i][1],im=c.spr&&SPRI[c.spr]&&SPRI[c.spr].card;
+   if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,o.x+o.w/2-58,o.y+4,116,116);
+   const g=ctx.createLinearGradient(0,o.y+o.h-46,0,o.y+o.h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.9)');ctx.fillStyle=g;ctx.fillRect(o.x,o.y,o.w,o.h);
+   ctx.restore();txt(c.name,o.x+o.w/2,o.y+o.h-24,13,on?'#fff1c4':'#f6efe0','center',FONT,3);txt(STAGES[o.i].name,o.x+o.w/2,o.y+o.h-9,9,'#e2c98c','center',UI,2);}
+  else{ctx.restore();const p=1+0.06*Math.sin(G.f*0.12);ctx.save();ctx.translate(o.x+o.w/2,o.y+48);ctx.scale(p,p);txt('?',0,0,56,'#f2c46d','center',FONT,6);ctx.restore();txt('ALÉATOIRE',o.x+o.w/2,o.y+o.h-24,14,on?'#fff1c4':'#f6efe0','center',FONT,3);txt('Le Shofar choisit',o.x+o.w/2,o.y+o.h-9,9,'#e2c98c','center',UI,2);}
+  ctx.lineWidth=on?4:1.5;ctx.strokeStyle=on?'#f2c46d':'#5a4a2a';ctx.strokeRect(o.x,o.y,o.w,o.h);
+ }
+ const sel=G.osel??9;button(BTN_GO,'COMBATTRE · '+(sel===9?'ALÉATOIRE':FIGHTS[sel][1].name),true);
+ txt('‹ Retour',14,28,13,'#d8c48f','left',UI,3);
+}
 function drawDiff(){
  ctx.fillStyle='#0b0f24';ctx.fillRect(0,0,W,H);
  const bg=menuImg('sel','bg/menu/select.jpg');if(bg){cover(bg,0,0,W,H);panel(0.55);}
@@ -1165,9 +1212,9 @@ function drawSelect(){
  {const bg=menuImg('sel','bg/menu/select.jpg');if(bg){cover(bg,0,0,W,H);panel(0.5);}}
  if(G.reselect){txt('UNE SENTINELLE EST TOMBÉE',422,38,26,'#ff9a7a','center',FONT,0);txt('Choisis qui reprend le combat contre '+foe.name+' · '+(HEROES.length-G.dead.length)+' Sentinelle'+(HEROES.length-G.dead.length>1?'s':'')+' encore debout',422,66,12,'#d8c48f','center',UI,0);}
  else{txt('CHOISISSEZ VOTRE SENTINELLE',422,38,26,'#f2c46d','center',FONT,0);
- txt('Votre héros traversera les 9 époques jusqu’à Babylone.',422,66,12,'#d8c48f','center',UI,0);}
+ txt(G.gm==='arcade'?'Mode Arcade · choisis ton héros, puis ton adversaire.':'Votre héros traversera les 9 époques jusqu’à Babylone.',422,66,12,'#d8c48f','center',UI,0);}
  for(const s of SEL)mini(s.i,s.x,s.y,s.w,s.h);
- button(BTN_GO,(G.reselect?'REPRENDRE LE COMBAT · ':'COMBATTRE · ')+HEROES[G.sel].name.toUpperCase(),true);
+ button(BTN_GO,(G.reselect?'REPRENDRE LE COMBAT · ':G.gm==='arcade'?'CHOISIR L’ADVERSAIRE · ':'COMBATTRE · ')+HEROES[G.sel].name.toUpperCase(),true);
 }
 const STORY=[
  {bg:'menu',d:'DEPUIS L’AUBE DES TEMPS',t:['Le Shofar de Sion appelle Israël à se lever.','Chaque fois que l’ombre menaçait,','son souffle réveillait les courageux.']},
@@ -1200,8 +1247,9 @@ function drawTitle(){
  txt('LES SENTINELLES',422,100,54,'#f2c46d','center',FONT,7);
  txt('DE SION',422,158,54,'#f2c46d','center',FONT,7);
  txt('Sentinels of Zion · De siècle en siècle, le Shofar appelle',422,206,14,'#f6efe0','center',UI,4);
- if(Math.floor(G.f/30)%2===0)txt('TOUCHEZ POUR COMMENCER',422,286,20,'#fff1c4','center',UI,5);
- txt('13 éclats du Shofar à retrouver · 9 époques · 8 héros',422,340,12,'#e2c98c','center',UI,3);
+ button(BTN_HIS,'MODE HISTOIRE',Math.floor(G.f/40)%2===0);button(BTN_ARC,'MODE ARCADE',Math.floor(G.f/40)%2===1);
+ txt('La campagne des 9 époques',BTN_HIS.x+BTN_HIS.w/2,BTN_HIS.y+62,11,'#e2c98c','center',UI,3);txt('Un combat, ton héros, ton adversaire',BTN_ARC.x+BTN_ARC.w/2,BTN_ARC.y+62,11,'#e2c98c','center',UI,3);
+ txt('13 éclats du Shofar à retrouver · 9 époques · 8 héros',422,352,12,'#e2c98c','center',UI,3);
 }
 /* ===== ÉCLATS DU SHOFAR : 13 éclats tous différents ===== */
 const SHARDS=[
@@ -1412,6 +1460,7 @@ function draw(){
  if(m==='story'){drawStory();return;}
  if(m==='select'){drawSelect();return;}
  if(m==='diff'){drawDiff();return;}
+ if(m==='opp'){drawOpp();return;}
  if(m==='tele'){drawTele();return;}
  if(m==='versus'){drawVersus();return;}
  if(m==='bonus'||m==='bonusEnd'){
@@ -1432,6 +1481,12 @@ function draw(){
   else{const k=clamp((G.mt-65)/8,0,1);ctx.save();ctx.translate(422,150);ctx.scale(2-k,2-k);txt('COMBATTEZ !',0,0,54,'#fff1c4','center',FONT,7);ctx.restore();}
  }else if(m==='rend'){
   banner(G.timeUp?'TEMPS ÉCOULÉ':'K.O.',G.perfect&&!G.timeUp?'PARFAIT !':(G.winner===me?me.name+' prend la manche':foe.name+' prend la manche'),G.winner===me?'#f2c46d':'#ff7a5a',G.timeUp?44:72);
+ }else if(m==='arcres'){
+  panel(0.62);
+  txt(G.arcWin?'VICTOIRE':'DÉFAITE',422,96,56,G.arcWin?'#f2c46d':'#ff7a5a','center',FONT,7);
+  txt(G.arcWin?me.name+' a vaincu '+foe.name:foe.name+' l’emporte sur '+me.name,422,150,18,'#fff1c4','center',UI,4);
+  txt('MODE ARCADE · '+STAGES[G.stage].name,422,182,13,'#d8c48f','center',UI,3);
+  if(G.mt>40){button(BTN_RES[0],G.arcRand?'NOUVEAU TIRAGE':'REVANCHE',true);button(BTN_RES[1],'AUTRE ADVERSAIRE',false);button(BTN_RES[2],'MENU',false);}
  }else if(m==='clear'){
   panel();
   txt(G.phase===0?'ADVERSAIRE VAINCU':'VICTOIRE',422,100,50,'#f2c46d','center',FONT,7);
@@ -1463,7 +1518,7 @@ function loop(t){
  draw();
 }
 applyHero(1);applyEnemy(FIGHTS[0][0]);buildBg(2);preload();
-window.__sos={G,DIF,BONUS,startBonus,heroDown,resumeWith,me,foe,inp,step,draw,startRun,uiTap,pressName,AT,HEROES,FIGHTS,STAGES,getA,get PR(){return PR;},afterClear,applyHero,applyEnemy};
+window.__sos={G,DIF,BONUS,startBonus,heroDown,resumeWith,startArcade,me,foe,inp,step,draw,startRun,uiTap,pressName,AT,HEROES,FIGHTS,STAGES,getA,get PR(){return PR;},afterClear,applyHero,applyEnemy};
 window.requestAnimationFrame(loop);
 })();
 </script>
