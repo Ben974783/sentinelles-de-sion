@@ -351,7 +351,7 @@ function heroDown(){
 function resumeWith(i){G.reselect=false;applyHero(i);me.sup=0;snd('shofar');startFight();}
 function startFight(){
  const c=FIGHTS[G.stage][G.phase];
- applyEnemy(c);G.wins=[0,0];G.round=1;G.need=G.phase===0?1:2;me.sup=Math.min(me.sup,150);
+ applyEnemy(c);G.foeGone=false;G.wins=[0,0];G.round=1;G.need=G.phase===0?1:2;me.sup=Math.min(me.sup,150);
  buildBg(G.stage);G.mode='versus';G.mt=0;
 }
 const BOSS_ONLY=true; /* V1 : seulement les boss (une manche d'ouverture par époque désactivée) */
@@ -699,7 +699,7 @@ function uiTap(x,y){
   return true;
  }
  if(m==='tele'||m==='versus'){if(G.mt>40)skipScreen();return true;}
- if(m==='banish'&&G.mt>45){G.mt=BAN_T;return true;}
+ if(m==='banish'&&G.mt>45){G.foeGone=true;G.mt=BAN_T;return true;}
  if(m==='clear'&&G.mt>90){afterClear();return true;}
  if(m==='over'&&G.mt>50){heroDown();return true;}
  if(m==='bonusEnd'&&G.mt>50){afterBonus();return true;}
@@ -1242,7 +1242,7 @@ function drawWorld(){
  ctx.save();
  const sh=G.shake>0.5?G.shake:0;
  ctx.translate(-G.cam+(sh?rnd(-sh,sh)*0.5:0),sh?rnd(-sh,sh)*0.5:0);
- drawFighter(foe);drawFighter(me);
+ if(!G.foeGone)drawFighter(foe);drawFighter(me);
  if(G.ring){const r=G.ring.t*16;ctx.strokeStyle='rgba(255,230,150,'+(1-G.ring.t/28)+')';ctx.lineWidth=7;ctx.beginPath();ctx.arc(G.ring.x,GY-50,r,0,7);ctx.stroke();}
  for(const q of PL){const k=q.t/36,hgt=q.t<22?10+q.t*2:130-(q.t-22)*8;ctx.globalAlpha=q.t<22?0.5:0.95;const gr=ctx.createLinearGradient(0,GY-hgt,0,GY);gr.addColorStop(0,'#fff6c0');gr.addColorStop(0.5,'#ff9a30');gr.addColorStop(1,'#c02a10');ctx.fillStyle=gr;ctx.fillRect(q.x-20,GY-hgt,40,hgt);ctx.globalAlpha=1;}
  for(const p of PR){
@@ -1747,7 +1747,7 @@ function filmFX(k){
 function stars(a){for(let i=0;i<70;i++){const x=(i*173)%W,y=(i*89)%H,tw=0.4+0.6*Math.abs(Math.sin(G.f*0.03+i));ctx.fillStyle='rgba(255,244,210,'+(a*tw*0.8)+')';ctx.fillRect(x,y,1+(i%3===0),1+(i%3===0));}}
 /* ===== SCÈNE DE BANNISSEMENT (après chaque boss) ===== */
 /* ===== DÉFAITES SPÉCIFIQUES DES BOSS ===== */
-const BAN_T=560,DS0=60,DS1=330;
+const BAN_T=345,DS0=60,DS1=330;
 const BANLINES={
  'Ramses':['La mer Rouge se referme sur Pharaon.','Seule sa couronne flotte encore un instant…'],
  'Amalek':['Amalek retourne à la poussière du désert.','Son nom est effacé de sous les cieux.'],
@@ -1823,6 +1823,7 @@ function banishUpdate(){
   if(t>110&&t<280&&t%4===0)stp(fx+(Math.random()-0.5)*500,40,(Math.random()-0.5)*1,2+Math.random()*2,90,'#a0683c',5+Math.random()*4,0.15,0);
  }
  if(G.shake>0)G.shake*=0.9;
+ if(t>=DS1-40)G.foeGone=true;
  if(t>=BAN_T){if(G.gm==='arcade'){G.mode='arcres';G.mt=0;G.arcWin=true;snd('win');}else{G.mode='clear';G.mt=0;snd('win');}}
 }
 function water(x0,x1,ytop,a){const g=ctx.createLinearGradient(0,ytop,0,H);g.addColorStop(0,'rgba(170,225,255,'+0.85*a+')');g.addColorStop(0.15,'rgba(40,120,190,'+0.85*a+')');g.addColorStop(1,'rgba(8,30,70,'+0.95*a+')');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x0,H);for(let x=x0;x<=x1;x+=8)ctx.lineTo(x,ytop+Math.sin(x*0.05+G.f*0.15)*5);ctx.lineTo(x1,H);ctx.fill();ctx.fillStyle='rgba(255,255,255,'+0.7*a+')';for(let x=x0;x<=x1;x+=8)ctx.fillRect(x,ytop+Math.sin(x*0.05+G.f*0.15)*5-2,6,3);}
@@ -1924,7 +1925,6 @@ function drawBanish(){
   }
   ctx.restore();
   if(t>=CU-8&&t<CU+14){ctx.fillStyle='rgba(255,250,235,'+(t<CU?(t-CU+8)/8:1-(t-CU)/14)+')';ctx.fillRect(0,0,W,H);}
-  if(t>CU+40){ctx.fillStyle='rgba(0,0,0,'+dsk(t,CU+40,CU+70)+')';ctx.fillRect(0,0,W,H);}
   if(t>10&&t<DS0+40){const a=dsk(t,10,25)*(1-dsk(t,DS0+20,DS0+40));ctx.globalAlpha=a;txt((foe.title||foe.name)+' est vaincu…',422,H-52,17,'#f2d9a0','center',UI,4);ctx.globalAlpha=1;}
  }else{
   stars(dsk(t,CU+70,CU+110));
