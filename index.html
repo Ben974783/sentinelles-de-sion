@@ -1461,6 +1461,9 @@ function drawRealHorn(o){
  ctx.restore();ctx.globalAlpha=1;
 }
 const GEMC=['#8a1a1a','#c8d84a','#1fa860','#1f8a8a','#1f3a9a','#f4f8ff','#9ad0f0','#9a9aa0','#8a3ac8','#7ac8b8','#141414','#c86a3a'];
+function jewelShofar(a,tt){if(a<=0)return;const im=menuImg('ba4','story/ba04.jpg');if(!im)return;ctx.save();ctx.globalAlpha=a;const z=1.03+Math.min(tt,500)*0.00018;ctx.translate(422,195);ctx.scale(z,z);ctx.translate(-422,-195);cover(im,0,0,W,H);ctx.restore();
+ if(tt<30){ctx.fillStyle='rgba(255,248,225,'+(1-tt/30)*0.9+')';ctx.fillRect(0,0,W,H);}
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*(0.25+0.15*Math.sin(G.f*0.06));const g=ctx.createRadialGradient(470,200,10,470,200,380);g.addColorStop(0,'rgba(255,220,150,0.6)');g.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();ctx.globalAlpha=1;}
 function hornGems(tt,dy){const ks=[...HORN.p.keys()].sort((a,b)=>pieceC(a)[0]-pieceC(b)[0]);
  ks.forEach((k,i)=>{const a=clamp((tt-i*6)/12,0,1);if(a<=0)return;const c=pieceC(k);ctx.save();ctx.globalAlpha=a;ctx.shadowColor=GEMC[i];ctx.shadowBlur=12+6*Math.sin(G.f*0.1+i);ctx.fillStyle='#d8a838';ctx.beginPath();ctx.ellipse(c[0],c[1]+dy-4,7,6,0,0,6.283);ctx.fill();ctx.fillStyle=GEMC[i];ctx.beginPath();ctx.ellipse(c[0],c[1]+dy-4,5,4.3,0,0,6.283);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,0.7)';ctx.beginPath();ctx.arc(c[0]-1.5,c[1]+dy-5.5,1.3,0,6.283);ctx.fill();ctx.restore();});}
 /* Particules de la cinématique */
@@ -1495,18 +1498,18 @@ function shofarBlast(kind,delay,vol){try{if(!AC)return;
 
 const MORD=[11,0,6,3,9,1,5,7,10,2,8,4];
 const STORY=[
- {img:1,min:330,d:'MONT MORIAH',t:['Au mont Moriah, un bélier fut pris par les cornes.']},
- {img:2,min:330,d:'LE SINAÏ',t:['Sa corne gauche résonna au Sinaï.','La droite fut gardée pour un jour plus grand.']},
- {img:3,min:330,d:'LE TEMPLE DE JÉRUSALEM',t:['Des siècles plus tard, le Grand Prêtre la fit sortir du Temple.']},
- {img:4,min:330,d:'LE SHOFAR DE L’ALLIANCE',t:['Douze pierres, douze tribus, un seul souffle.']},
- {img:5,min:330,d:'LES DOUZE TRIBUS',t:['Tant que les douze pierres brillaient ensemble,','nul ne pouvait effacer Israël de l’Histoire.']},
- {img:6,min:330,d:'BABYLONE',t:['Mais le Roi de Babel voulut confondre les tribus,','comme il avait confondu les langues.']},
- {img:7,min:330,d:'LA BRISURE',t:['Il brisa le Shofar et dispersa les douze pierres','à travers les siècles.']},
- {img:8,min:330,d:'LA PORTE DU TEMPS',t:['Chaque pierre fut confiée à un tyran de son époque.','Lui garda celle de Lévi.']},
- {sc:'cast',min:420,d:'LES SENTINELLES',t:['Neuf tyrans gardent les pierres.','Huit Sentinelles se lèvent pour les reprendre.']},
- {sc:'mission',min:440,d:'TA MISSION',t:['Quand la dernière pierre retrouvera sa place, le Shofar sonnera.','Que Sion se lève !']}
+ {img:1,min:330,d:'MONT MORIAH',t:['Sur le mont Moriah, quand Abraham leva les yeux,','il vit un bélier pris par les cornes dans un buisson.','La tradition raconte que rien de ce bélier ne fut perdu.']},
+ {img:2,min:330,d:'LE SINAÏ',t:['Sa corne gauche résonna au Sinaï,','le jour où Israël reçut la Loi.','Sa corne droite fut cachée, gardée pour un jour plus grand.']},
+ {img:3,min:330,d:'LE TEMPLE DE JÉRUSALEM',t:['Des siècles plus tard, quand les douze tribus montèrent à Jérusalem,','le Grand Prêtre fit sortir la corne de sa cachette.','Sur sa poitrine brillait le pectoral aux douze pierres, une par tribu.']},
+ {img:4,min:330,d:'LE SHOFAR DE L’ALLIANCE',t:['Les artisans du Temple sertirent douze pierres sœurs le long de la corne,','dans l’ordre même du pectoral.','Ainsi naquit le Shofar de Sion : douze tribus, un seul souffle.']},
+ {img:5,min:330,d:'LES DOUZE TRIBUS',t:['Tant que les douze pierres brillaient ensemble,','aucun ennemi ne pouvait effacer Israël de l’Histoire.','Quand il sonnait, chaque tribu entendait sa note, et toutes se levaient comme un seul homme.']},
+ {img:6,min:330,d:'BABYLONE',t:['Le Roi de Babel le savait.','Il avait bâti une tour pour confondre les langues des hommes ;','il voulut confondre aussi celles des tribus.']},
+ {img:7,min:330,d:'LA BRISURE',t:['Il fit briser le Shofar en douze éclats, chacun portant sa pierre,','et les dispersa à travers les siècles.']},
+ {img:8,min:330,d:'LA PORTE DU TEMPS',t:['Chaque éclat fut confié à un tyran de son époque.','Lui garda la pierre de Lévi, celle des prêtres,','pour que nul ne puisse plus jamais le sonner.']},
+ {sc:'cast',min:420,d:'LES SENTINELLES',t:['Neuf tyrans gardent les pierres, de l’Égypte des pharaons jusqu’à Babylone.','Huit Sentinelles se lèvent pour les reprendre, une à une.']},
+ {sc:'mission',min:440,d:'TA MISSION',t:['Quand la dernière pierre retrouvera sa place, le Shofar sonnera de nouveau,','et les tribus dispersées entendront chacune leur note.','Que Sion se lève !']}
 ];
-const ST_CPS=0.75; /* caractères par image pour les sous-titres */
+const ST_CPS=1.0; /* caractères par image pour les sous-titres */
 function storyLen(P){return P.t.join(' ').length;}
 function storyGo(pg){
  G.pg=pg;G.mt=0;G.svd=false;G.sva=false;STP=[];G.bolt=null;G.shake=0;hornPre();for(let k=pg;k<Math.min(STORY.length,pg+2);k++)if(STORY[k].img)menuImg('ba'+STORY[k].img,'story/ba'+String(STORY[k].img).padStart(2,'0')+'.jpg');
@@ -1649,9 +1652,9 @@ function drawStory(){
   const lift=t>=TB?-ease(u((t-TB)/60))*12+Math.sin(t*0.03)*3:0;
   if(t<TB)drawRealHorn({pc,dy:lift,seams:t>=TA?u((t-TA)/40):0});
   else drawRealHorn({dy:lift,kin:1,kglow:0.5+0.5*Math.sin(t*0.08)});
-  if(t>=TB)hornGems(t-TB,lift);
+  if(t>=TB)jewelShofar(dsk(t,TB-10,TB+40),t-TB);
   if(t>=TB-4&&t<TB+18){ctx.fillStyle='rgba(255,246,220,'+(t<TB?(t-TB+4)/4:1-(t-TB)/18)+')';ctx.fillRect(0,0,W,H);}
-  if(t>=TB){const B=HORN.bell,bp=hpt(B),ba=Math.atan2(B[3],B[2]);for(let i=0;i<7;i++){const r=(t-TB)*2.6-i*30;if(r<=0||r>360)continue;ctx.strokeStyle='rgba(255,236,190,'+0.55*(1-r/360)+')';ctx.lineWidth=3*(1-r/360)+0.5;ctx.beginPath();ctx.arc(bp[0],bp[1]+lift,r,ba-0.6,ba+0.6);ctx.stroke();}}
+  if(t>=TB&&t<TB-10){const B=HORN.bell,bp=hpt(B),ba=Math.atan2(B[3],B[2]);for(let i=0;i<7;i++){const r=(t-TB)*2.6-i*30;if(r<=0||r>360)continue;ctx.strokeStyle='rgba(255,236,190,'+0.55*(1-r/360)+')';ctx.lineWidth=3*(1-r/360)+0.5;ctx.beginPath();ctx.arc(bp[0],bp[1]+lift,r,ba-0.6,ba+0.6);ctx.stroke();}}
   stpDraw();
  }
  ctx.restore();
@@ -1659,8 +1662,8 @@ function drawStory(){
  if(P.img){const g=ctx.createLinearGradient(0,240,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(0.45,'rgba(0,0,0,0.7)');g.addColorStop(1,'rgba(0,0,0,0.92)');ctx.fillStyle=g;ctx.fillRect(0,240,W,H-240);const g2=ctx.createLinearGradient(0,0,0,46);g2.addColorStop(0,'rgba(0,0,0,0.75)');g2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g2;ctx.fillRect(0,0,W,46);}
  else{ctx.fillStyle='#000';ctx.fillRect(0,0,W,40);ctx.fillRect(0,300,W,90);}
  ctx.globalAlpha=fadeIn;txt(P.d,422,27,15,'#f2c46d','center',FONT,4);ctx.globalAlpha=1;
- let n=Math.floor(t*ST_CPS),y=P.t.length>2?320:332;
- for(const line of P.t){const part=line.substring(0,Math.max(0,Math.min(line.length,n)));n-=line.length+1;txt(part,422,y,16,'#fff1c4','center',UI,4);y+=22;}
+ let n=Math.floor(t*ST_CPS),y=366-(P.t.length-1)*21;
+ for(const line of P.t){const part=line.substring(0,Math.max(0,Math.min(line.length,n)));n-=line.length+1;txt(part,422,y,15,'#fff1c4','center',UI,4);y+=21;}
  txt('Passer ›',832,26,12,'#d8c48f','right',UI,3);
  for(let i=0;i<STORY.length;i++){ctx.fillStyle=i===G.pg?'#f2c46d':'rgba(255,255,255,0.3)';ctx.fillRect(352+i*14,383,8,3);}
  if(t<14){ctx.fillStyle='rgba(0,0,0,'+(1-t/14)+')';ctx.fillRect(0,0,W,H);}
@@ -1964,7 +1967,7 @@ const ENDF=2250;
 function endInit(){STP=[];G.cam=0;me.x=230;me.face=1;me.y=0;me.vx=0;me.st='idle';foe.x=-300;G.mt=0;}
 function endUpdate(){
  const t=G.mt;stpStep();
- if(t===2){STP=[];hornPre();menuImg('telaviv','bg/telaviv.jpg');}
+ if(t===2){STP=[];hornPre();menuImg('telaviv','bg/telaviv.jpg');menuImg('ba4','story/ba04.jpg');}
  for(let j=0;j<12;j++)if(t===40+j*18+40){const k=MORD[j],c=pieceC(k);tone(520+j*45,520+j*45,0.3,'sine',0.08);for(let i=0;i<8;i++){const a=Math.random()*6.283;stp(c[0],c[1],Math.cos(a)*2.5,Math.sin(a)*2.5,28,SHARDS[k].c[0],1.6,0,1);}}
  if(t===330)snd('whoosh');if(t===560)shofarBlast('gedola',0,0.26);
  if(t===1000||t===1180)shofarBlast('short',0,0.16);
@@ -1985,7 +1988,7 @@ function drawEnd(){
   const pc=[];
   for(let k=0;k<12;k++){const ta=40+MORD.indexOf(k)*18,e=ease(clamp((t-ta)/40,0,1)),d=pieceDir(k),dist=(1-e)*(1-e)*820;pc.push({dx:d[0]*dist,dy:d[1]*dist,rot:(1-e)*(rr(k,5)-0.5)*5,sc:0.5+0.5*e,a:clamp((t-ta)/8,0,1)*(got[k]?1:0.35),glow:e<1?16:(t<540?6:0),gc:SHARDS[k].c[0]});}
   if(t<560)drawRealHorn({pc,seams:t>=330?clamp((t-330)/150,0,1):0});
-  else drawRealHorn({kin:1,dy:Math.sin(t*0.03)*4,kglow:0.5+0.5*Math.sin(t*0.08)});
+  else{drawRealHorn({kin:1,dy:Math.sin(t*0.03)*4,kglow:0.5+0.5*Math.sin(t*0.08)});jewelShofar(dsk(t,560,620),t-560);}
   stpDraw();
   // nom du dernier éclat apparu
   if(t<300){const k=MORD[clamp(Math.floor((t-80)/18),0,11)];if(t>=80){ctx.globalAlpha=0.9;txt(SHARDS[k].n,422,H-62,18,'#f2d9a0','center',UI,4);ctx.globalAlpha=1;}}
