@@ -289,7 +289,7 @@ const STAGES=[
  {name:'Haïfa, jardins',yr:-475,sky:['#0b1226','#2a2450','#5a3a6a'],sun:[200,'#e8e4ff'],hl:['#1d2640','#1a3a30','#1f4a38'],gnd:['#2a4a3a','#12241c'],img:'bg/haifa.jpg',feat:'garden'},
  {name:'Jérusalem, le Mur',yr:-167,sky:['#1a1838','#6a3f4a','#c47a3a'],sun:[420,'#ffd98a'],hl:['#5a4a5a','#7a6048','#9a7a52'],gnd:['#b8996a','#5a4630'],img:'bg/jerusalem.jpg',feat:'wall'},
  {name:'Massada',yr:73,sky:['#c9603a','#f0a070','#fbd9a0'],sun:[620,'#fff0b0'],hl:['#9a6a4a','#8a5a3a','#7a4a2c'],gnd:['#9a7048','#503820'],img:'bg/massada.jpg',feat:'fortress'},
- {name:'Tunnels de Khan Younès',yr:2023,lore:'Sous la terre, un chef sans visage a creusé des kilomètres de tunnels pour frapper Israël dans l’ombre. Il garde la pierre de Gad.',sky:['#0a0a10','#1a1a22','#2a2a34'],sun:[560,'#6a7aa0'],hl:['#202028','#2a2a32','#34343c'],gnd:['#4a3a2a','#201810'],img:'bg/tunnels.jpg',feat:'tunnel'},
+ {name:'Tunnels de Gaza',yr:2023,lore:'Sous la terre, un chef sans visage a creusé des kilomètres de tunnels pour frapper Israël dans l’ombre. Il garde la pierre de Gad.',sky:['#0a0a10','#1a1a22','#2a2a34'],sun:[560,'#6a7aa0'],hl:['#202028','#2a2a32','#34343c'],gnd:['#4a3a2a','#201810'],img:'bg/tunnels.jpg',feat:'tunnel'},
  {name:'Babylone',yr:-539,sky:['#2a1038','#8a4a3a','#e0a050'],sun:[560,'#ffd98a'],hl:['#5a3a4a','#6a4a3a','#7a5a3a'],gnd:['#6a5030','#2a1c10'],img:'bg/babylone.jpg',feat:'ziggurat'}
 ];
 function E(name,title,o){return Object.assign({name,title,hp:90,spd:1.8,sc:1,hw:20,dm:1,style:'fast',ag:1,gd:1,sp:null},o);}
@@ -309,7 +309,7 @@ const FIGHTS=[
  [E('LÉGIONNAIRE','Légionnaire romain',{hp:100,dm:1,ag:1.05,pal:ph('#c58b5a','#8a2f2a','#6a2a2a','#2a1a10','helmet',false,'sword')}),
   E('FLAVIUS SILVA','Général romain',{spr:'Flavius_Silva',ss:0.44,style:'brute',hp:160,spd:1.6,sc:1.25,hw:25,dm:1.15,pal:ph('#c58b5a','#a82a2a','#8a8f9a','#2a1a10','helmet',false,'sword')})],
  [E('MERCENAIRE','Mercenaire cagoulé',{hp:100,spd:2.2,dm:1,ag:1.15,pal:ph('#8a6a4a','#3f5a3a','#2a3a2a','#101010','hood',false,'none')}),
-  E('LE BOUCHER','Le Boucher de Khan Younès',{spr:'Maitre_des_Tunnels',ss:0.375,hp:150,spd:2.4,sc:1.1,hw:21,dm:1.15,ag:1.25,sp:SHOT('#ffb040',11,8,'orb'),pal:ph('#8a6a4a','#2a2a2a','#1a1a1a','#101010','hood',true,'none')})],
+  E('LE FOSSOYEUR','Le Fossoyeur',{spr:'Maitre_des_Tunnels',ss:0.375,hp:150,spd:2.4,sc:1.1,hw:21,dm:1.15,ag:1.25,sp:SHOT('#ffb040',11,8,'orb'),pal:ph('#8a6a4a','#2a2a2a','#1a1a1a','#101010','hood',true,'none')})],
  [E('GARDE DE BABEL','Garde de Babel',{hp:115,spd:2.2,dm:1.05,ag:1.2,pal:ph('#a8744a','#d9b84a','#4a3a28','#1a1410','helmet',true,'spear')}),
   E('ROI DE BABEL','Roi de Babel',{spr:'Roi_de_Babel',ss:0.55,style:'brute',hp:200,spd:1.9,sc:1.6,hw:29,dm:1.25,ag:1.4,spear:true,sp:SHOT('#ffd060',12,8,'orb'),pal:ph('#a8744a','#d9b84a','#2a1038','#1a1410','crown',true,'sword'),big:true})]
 ];
@@ -1582,7 +1582,7 @@ function drawStory(){
  }else if(sc==='castB'||sc==='castH'){
   kb(menuImg('ba8','story/ba08.jpg'),0.35*fadeIn);ctx.fillStyle='rgba(4,3,12,0.45)';ctx.fillRect(0,0,W,H);
   const B=['Ramses','Amalek','Goliath','Nabuchodonosor','Haman','Antiochus','Flavius_Silva','Maitre_des_Tunnels','Roi_de_Babel'],Hs=HEROES.map(h=>h.name);
-  const sw=sc==='castH'?1:0,BN=['PHARAON','AMALEK','GOLIATH','NABUCHODONOSOR','HAMAN','ANTIOCHUS','FLAVIUS SILVA','LE BOUCHER DE KHAN YOUNÈS','ROI DE BABEL'];
+  const sw=sc==='castH'?1:0,BN=['PHARAON','AMALEK','GOLIATH','NABUCHODONOSOR','HAMAN','ANTIOCHUS','FLAVIUS SILVA','LE FOSSOYEUR','ROI DE BABEL'];
   B.forEach((k,i)=>{const a=u((t-6-i*12)/14)*(1-sw);if(a<=0)return;const x=62+i*90,y=150;ctx.save();ctx.shadowColor='#ff3a1a';ctx.shadowBlur=14*a;card(k,x,y,84,a,'rgba(120,0,0,0.15)');ctx.restore();ctx.strokeStyle='rgba(255,90,60,'+a+')';ctx.lineWidth=2;ctx.strokeRect(x-42,y-42,84,84);ctx.globalAlpha=a;const nm=BN[i].split(' ');nm.forEach((w,j)=>txt(w,x,y+56+j*11,8.5,'#ffb09a','center',FONT,3));ctx.globalAlpha=1;});
   if(sc==='castH')Hs.forEach((k,i)=>{const a=u((t-10-i*12)/14);if(a<=0)return;const x=74+i*99,y=150-(1-ease(a))*20;ctx.save();ctx.shadowColor='#ffd27a';ctx.shadowBlur=14*a;card(k,x,y,90,a);ctx.restore();ctx.strokeStyle='rgba(242,196,109,'+a+')';ctx.lineWidth=2;ctx.strokeRect(x-45,y-45,90,90);ctx.globalAlpha=a;txt(k.toUpperCase(),x,y+60,10,'#f2c46d','center',FONT,3);ctx.globalAlpha=1;});
  }else if(sc==='horn'){
@@ -1788,7 +1788,7 @@ const BANLINES={
  'Haman':['Le sort s’est retourné contre Haman.','On lui couvre le visage, on l’emmène loin du palais.'],
  'Antiochus':['Les huit lumières brillent : Antiochus s’efface.','Le Temple est rendu à la lumière.'],
  'Flavius_Silva':['La rampe de Rome s’effondre sous Silva.','Massada reste debout dans la mémoire.'],
- 'Maitre_des_Tunnels':['Le tunnel se referme sur le Boucher de Khan Younès.','La lumière revient à la surface.'],
+ 'Maitre_des_Tunnels':['Le tunnel se referme sur le Fossoyeur.','La lumière revient à la surface.'],
  'Roi_de_Babel':['Le Shofar résonne : la Tour de Babel s’écroule.','Son roi se disperse aux quatre vents.']
 };
 function foeH(){const d=SPRDATA[foe.spr]&&SPRDATA[foe.spr].idle;return d?d.h*(foe.ss||0.45):300*(foe.sc||1);}
