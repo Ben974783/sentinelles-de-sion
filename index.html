@@ -12,7 +12,7 @@
 /* Jeu plein écran paysage : une toile, commandes tactiles dessinées dedans. Look unique volontaire (nuit/or). */
 :root{color-scheme:dark;--bg:#0b0f24;--ink:#f6efe0;--gold:#f2c46d}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+#wrap{position:fixed;inset:0;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:flex;align-items:center;justify-content:center;background:var(--bg)}
 canvas{display:block;touch-action:none;background:#000}
 canvas{transform-origin:50% 50%}
 </style>
@@ -25,7 +25,8 @@ let RS=2;cv.width=W*RS;cv.height=H*RS;
 let ROT=false;
 let FIT='';
 function fit(){
- const vv=window.visualViewport,iw=Math.round(vv?vv.width:window.innerWidth),ih=Math.round(vv?vv.height:window.innerHeight);
+ const vv=window.visualViewport,wr=document.getElementById('wrap'),cs=wr&&typeof getComputedStyle!=='undefined'?getComputedStyle(wr):null,pd=k=>cs?parseFloat(cs[k])||0:0;
+ const iw=Math.round((vv?vv.width:window.innerWidth)-pd('paddingLeft')-pd('paddingRight')),ih=Math.round((vv?vv.height:window.innerHeight)-pd('paddingTop')-pd('paddingBottom'));
  const key=iw+'x'+ih;if(key===FIT)return;FIT=key;ROT=ih>iw;
  const aw=ROT?ih:iw,ah=ROT?iw:ih;
  /* plein écran : on étire légèrement si le format est proche, sinon on garde les proportions */
@@ -603,13 +604,13 @@ function playerCtrl(){
  // double appui avant/arrière = ruée / retrait
  if(c.dir!==inp.pd){if(c.dir!==0){if(inp.lt&&c.dir===inp.ld&&G.f-inp.lt<14&&canAct(me)&&me.y<=0&&!h.d){c.do=c.dir*me.face>0?'dash':'dashb';inp.lt=0;}else{inp.lt=G.f;inp.ld=c.dir;}}inp.pd=c.dir;}
  if(c.do)return c;
- if(inp.buf&&G.f-inp.buf.t<=6){
+ if(inp.buf&&G.f-inp.buf.t<=10){
   const n=inp.buf.n,cr=h.d&&me.y<=0;let a=null;
   const air=me.y>0;
   const dirf=((h.r?1:0)-(h.l?1:0))*me.face,ch=me.atk&&CHAIN[me.atk];
   if(n==='a'){
    if(air)a=me.airUsed?null:(h.d&&heroHas('jstaff')?'jstaff':'jpunch');
-   else if(dirf>0&&!cr&&!me.atk&&Math.abs(foe.x-me.x)<me.hw+foe.hw+30&&foe.y<=0&&!(foe.down>0)&&!foe.ko)a='throw';
+   else if(h.g&&!cr&&!me.atk&&Math.abs(foe.x-me.x)<me.hw+foe.hw+44&&foe.y<=0&&!(foe.down>0)&&!foe.ko)a='throw';
    else if(ch&&(me.atk==='punch'||me.atk==='punch2'||me.atk==='cpunch'||me.atk==='cpunch2'))a=ch;
    else a=cr?'cpunch':'punch';
   }
@@ -621,10 +622,10 @@ function playerCtrl(){
   }
   else if(n==='c'){a=me.cd<=0?((h.u&&heroHas('sp2'))?'sp2':(dirf>0&&heroHas('sp3'))?'sp3':'sp'):null;if(!a)snd('no');}
   else if(n==='v'){a=me.drv>=40?'drive':null;if(!a)snd('no');}
-  else if(n==='s'){if(me.sup>=100){me.slv=Math.min(3,Math.floor(me.sup/100));a='super';}else if(!air&&!me.atk){a='taunt';}else{snd('no');inp.buf=null;}}
+  else if(n==='s'){if(me.sup>=100){me.slv=Math.min(3,Math.floor(me.sup/100));a='super';}else{snd('no');inp.buf=null;}}
   if(a&&me.y>0&&a==='drive')a=null;
   if(a&&allowed(me,a)){c.do=a;inp.buf=null;}
-  else if(a&&G.f-inp.buf.t>=6)inp.buf=null;
+  else if(a&&G.f-inp.buf.t>=10)inp.buf=null;
  }else inp.buf=null;
  return c;
 }
@@ -639,7 +640,7 @@ function setHeld(){const h=inp.h;h.l=h.r=h.u=h.d=h.g=0;let joy=false;for(const n
  if(joy){if(JS.x<-0.28)h.l=1;if(JS.x>0.28)h.r=1;if(JS.y<-0.55)h.u=1;if(JS.y>0.5)h.d=1;}else{JS.x=JS.y=0;}}
 function stick(p){let dx=p[0]-JC.x,dy=p[1]-JC.y;const d=Math.hypot(dx,dy);if(d>JC.R){dx*=JC.R/d;dy*=JC.R/d;}JS.x=dx/JC.R;JS.y=dy/JC.R;}
 function pressName(n){if(n==='a'||n==='b'||n==='c'||n==='s'||n==='v'){inp.buf={n,t:G.f};if(G.mode==='bonus')bonusHit(n);}}
-function pos(e){const r=cv.getBoundingClientRect();if(ROT){const k=r.height/W;return [(e.clientY-r.top)/k,(r.right-e.clientX)/k];}return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
+function pos(e){const r=cv.getBoundingClientRect();if(ROT){return [(e.clientY-r.top)*W/r.height,(r.right-e.clientX)*H/r.width];}return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
 function hitCtl(x,y){if(x<205&&y>170)return 'joy';let best=null,bd=1e9;for(const c of CT){const d=Math.hypot(x-c.x,y-c.y);if(d<c.r+12&&d<bd){bd=d;best=c.n;}}return best;}
 
 /* --- menus --- */
