@@ -26,14 +26,15 @@ let ROT=false;
 let FIT='';
 function fit(){
  const vv=window.visualViewport,wr=document.getElementById('wrap'),cs=wr&&typeof getComputedStyle!=='undefined'?getComputedStyle(wr):null,pd=k=>cs?parseFloat(cs[k])||0:0;
- const iw=Math.round((vv?vv.width:window.innerWidth)-pd('paddingLeft')-pd('paddingRight')),ih=Math.round((vv?vv.height:window.innerHeight)-pd('paddingTop')-pd('paddingBottom'));
+ const br=wr&&wr.getBoundingClientRect?wr.getBoundingClientRect():null,bw=br&&br.width?br.width:(vv?vv.width:window.innerWidth),bh=br&&br.height?br.height:(vv?vv.height:window.innerHeight);
+ const iw=Math.round(bw-pd('paddingLeft')-pd('paddingRight')),ih=Math.round(bh-pd('paddingTop')-pd('paddingBottom'));
  const key=iw+'x'+ih;if(key===FIT)return;FIT=key;ROT=ih>iw;
  const aw=ROT?ih:iw,ah=ROT?iw:ih;
  /* plein écran : on étire légèrement si le format est proche, sinon on garde les proportions */
  let cw,ch;const sx=aw/W,sy=ah/H,r=sx/sy;
  if(r>0.82&&r<1.22){cw=aw;ch=ah;}else{const s=Math.min(sx,sy);cw=Math.floor(W*s);ch=Math.floor(H*s);}
  cv.style.width=cw+'px';cv.style.height=ch+'px';
- if(ROT){cv.style.position='absolute';cv.style.left='50%';cv.style.top='50%';cv.style.transform='translate(-50%,-50%) rotate(90deg)';}
+ if(ROT){cv.style.position='absolute';cv.style.left=(pd('paddingLeft')+iw/2)+'px';cv.style.top=(pd('paddingTop')+ih/2)+'px';cv.style.transform='translate(-50%,-50%) rotate(90deg)';}
  else{cv.style.position='';cv.style.left='';cv.style.top='';cv.style.transform='';}
 }
 window.addEventListener('resize',fit);window.addEventListener('orientationchange',()=>{setTimeout(fit,100);setTimeout(fit,500);});if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);if(typeof setInterval!=='undefined')setInterval(fit,700);fit();
