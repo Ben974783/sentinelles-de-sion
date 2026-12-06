@@ -2126,9 +2126,18 @@ function draw(){
   if(G.mt>90&&Math.floor(G.f/30)%2===0)txt('TOUCHEZ POUR CONTINUER',422,320,18,'#fff1c4','center',UI,5);
  }else if(m==='over'){
   const last=(G.dead||[]).filter(d=>d!==G.hero).length+1>=HEROES.length;
+  const dk=HEROES[G.hero].name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),dim=menuImg('down_'+dk,'down/'+dk+'.jpg');
+  if(dim){ctx.setTransform(RS,0,0,RS,0,0);ctx.globalAlpha=1;const k=clamp(G.mt/40,0,1);ctx.save();ctx.globalAlpha=k;const z=1.04-0.04*ease(clamp(G.mt/300,0,1));ctx.translate(422,230);ctx.scale(z,z);ctx.translate(-422,-230);cover(dim,0,0,W,H);ctx.restore();
+   const g=ctx.createLinearGradient(0,0,330,0);g.addColorStop(0,'rgba(0,0,0,'+0.6*k+')');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,330,H);
+   txt('DÉFAITE',26,92,42,'#ff7a5a','left',FONT,7);
+   const L1=wrapLines(me.name+' est tombé'+fe(G.hero)+' face à '+foe.name+'.',250,16,UI),L2=wrapLines(last?'Toutes les Sentinelles sont tombées.':'Mais une Sentinelle ne reste jamais à terre. Une autre peut reprendre le combat.',250,13.5,UI);
+   let yy=130;for(const l of L1){txt(l,26,yy,16,'#f6efe0','left',UI,4);yy+=21;}yy+=6;for(const l of L2){txt(l,26,yy,13.5,'#e8d39a','left',UI,4);yy+=18;}
+   if(G.mt>50&&Math.floor(G.f/30)%2===0){const L3=wrapLines(last?'TOUCHEZ POUR RECOMMENCER':'TOUCHEZ POUR CHOISIR UNE AUTRE SENTINELLE',250,13,UI);let y3=330;for(const l of L3){txt(l,26,y3,13,'#fff1c4','left',UI,4);y3+=17;}}
+  }else{
   panel();txt('DÉFAITE',422,120,56,'#ff7a5a','center',FONT,7);txt(me.name+' est tombé'+fe(G.hero)+' face à '+foe.name+'.',422,180,18,'#f6efe0','center',UI,4);
   txt(last?'Toutes les Sentinelles sont tombées.':'Une autre Sentinelle peut reprendre le combat.',422,212,15,'#d8c48f','center',UI,4);
   if(G.mt>50&&Math.floor(G.f/30)%2===0)txt(last?'TOUCHEZ POUR RECOMMENCER':'TOUCHEZ POUR CHOISIR UNE AUTRE SENTINELLE',422,320,18,'#fff1c4','center',UI,5);
+  }
  }else if(m==='end'){
   ctx.fillStyle='rgba(8,10,22,0.8)';ctx.fillRect(0,0,W,H);
   txt('LE SHOFAR RÉSONNE',422,80,48,'#f2c46d','center',FONT,6);
