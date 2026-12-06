@@ -645,7 +645,8 @@ function pos(e){const r=cv.getBoundingClientRect();if(ROT){return [(e.clientY-r.
 function hitCtl(x,y){if(x<205&&y>170)return 'joy';let best=null,bd=1e9;for(const c of CT){const d=Math.hypot(x-c.x,y-c.y);if(d<c.r+12&&d<bd){bd=d;best=c.n;}}return best;}
 
 /* --- menus --- */
-const SEL=[];for(let i=0;i<8;i++)SEL.push({i,x:46+(i%4)*188,y:92+Math.floor(i/4)*118,w:176,h:108});
+const SEL=[];for(let i=0;i<8;i++)SEL.push({i,x:20+(i%4)*120,y:86+Math.floor(i/4)*124,w:112,h:116});
+const BIO_X=508,BIO_Y=86,BIO_W=316,BIO_H=240;
 const BTN_GO={x:292,y:336,w:260,h:40};
 const BTN_HIS={x:40,y:192,w:370,h:150},BTN_ARC={x:434,y:192,w:370,h:150};
 const OPP=[];for(let i=0;i<10;i++)OPP.push({i,x:30+(i%5)*160,y:88+Math.floor(i/5)*122,w:148,h:112});
@@ -1354,17 +1355,22 @@ function drawBonus(){
  para(272,82,300,12,0);ctx.fillStyle='#2a1a1a';ctx.fill();ctx.fillStyle='#f2c46d';ctx.fillRect(272,82,300*clamp(b.hpNow/b.hp,0,1),12);
  txt(Math.max(0,Math.ceil(b.t/60))+' s',422,112,16,'#fff1c4','center',UI,4);
 }
+const BIOS=["Juge d’Israël consacré dès sa naissance, Samson tirait sa force de ses sept tresses jamais coupées. Seul contre les Philistins, il déchira un lion à mains nues et abattit mille ennemis avec une mâchoire d’âne. Prisonnier à Gaza, il fit s’écrouler le temple de Dagon de ses dernières forces.", "Jeune berger de Bethléem, David affronta le géant Goliath avec une fronde et cinq pierres lisses, quand toute l’armée d’Israël tremblait. Musicien et poète des Psaumes, il devint roi et fit de Jérusalem la capitale d’Israël. Sa foi compte plus que sa taille.", "Prophétesse et juge d’Israël, Devorah rendait la justice sous un palmier, entre Rama et Béthel. Quand le général Sisera et ses neuf cents chars de fer opprimaient le peuple, elle appela Barak au combat et mena Israël à la victoire. Son chant de triomphe est l’un des plus anciens textes de la Bible.", "Fils du prêtre Mattathias, Yehouda Maccabée, « le Marteau », mena la révolte contre Antiochus, qui avait profané le Temple et interdit la Torah. Avec une petite troupe, il vainquit des armées bien plus nombreuses et libéra Jérusalem. Hanoukka célèbre la purification du Temple.", "Orpheline élevée par son cousin Mardochée, Esther devint reine de Perse en cachant ses origines. Quand le vizir Haman obtint un décret pour exterminer les Juifs, elle risqua sa vie en se présentant devant le roi sans y être appelée, et retourna le décret contre son auteur. C’est l’histoire de Pourim.", "Prophète du désert, Eliyahou se dressa seul contre le roi Akhab et la reine Jézabel, qui adoraient Baal. Sur le mont Carmel, il défia quatre cent cinquante prophètes de Baal : le feu du ciel descendit sur son autel. Il fut emporté au ciel dans un char de feu, et à chaque Pessah on lui garde une coupe.", "Sauvé des eaux du Nil et élevé au palais de Pharaon, Moïse choisit son peuple esclave. Devant le buisson ardent, il reçut sa mission : « Laisse partir mon peuple. » Il fendit la mer de son bâton, guida Israël quarante ans dans le désert et reçut la Torah au Sinaï.", "Instructrice de Krav Maga à Tel Aviv, Gal a grandi en écoutant sa grand-mère raconter les héros de la Bible. La nuit où le Shofar s’est brisé, son dernier cri l’a réveillée en sursaut. Seule Sentinelle de notre temps, elle se bat avec la méthode de défense née en Israël au XXᵉ siècle."];
+function wrapLines(t,maxw,sz,font){ctx.save();ctx.font=sz+'px '+font;const w=t.split(' '),L=[];let c='';for(const x of w){const n=c?c+' '+x:x;if(ctx.measureText(n).width>maxw&&c){L.push(c);c=x;}else c=n;}if(c)L.push(c);ctx.restore();return L;}
+function drawBio(i){const H0=HEROES[i],x=BIO_X,y=BIO_Y;para(x,y,BIO_W,BIO_H,0);ctx.fillStyle='rgba(10,14,34,0.9)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#f2c46d';ctx.stroke();
+ txt(H0.name.toUpperCase(),x+16,y+26,20,'#fff1c4','left',FONT,0);txt(H0.era+' · '+H0.style,x+16,y+46,11,'#d8c48f','left',UI,0);
+ ctx.fillStyle='rgba(242,196,109,0.5)';ctx.fillRect(x+16,y+56,BIO_W-32,1);
+ const L=wrapLines(BIOS[i]||'',BIO_W-32,11.5,UI);for(let k=0;k<L.length;k++)txt(L[k],x+16,y+74+k*15,11.5,'#f6efe0','left',UI,0);
+ txt('Spécial : '+H0.spName,x+16,y+BIO_H-26,10.5,'#9fd0ff','left',UI,0);txt('Super : '+H0.sup,x+16,y+BIO_H-10,10.5,'#ffd27a','left',UI,0);}
 function mini(i,x,y,w,h){
  const H0=HEROES[i],on=G.sel===i;
  para(x,y,w,h,0);ctx.fillStyle=on?'rgba(60,50,20,0.9)':'rgba(10,14,34,0.85)';ctx.fill();ctx.lineWidth=on?4:1.5;ctx.strokeStyle=on?'#f2c46d':'#5a4a2a';ctx.stroke();
  const dead=G.reselect&&G.dead&&G.dead.includes(i);
  if(dead)ctx.filter='grayscale(1) brightness(0.55)';
- portrait({pal:H0.pal,hname:H0.name},x+34,y+34,26,H0.acc);
+ portrait({pal:H0.pal,hname:H0.name},x+w/2,y+42,32,H0.acc);
  ctx.filter='none';
- txt(H0.name.toUpperCase(),x+70,y+24,15,on?'#fff1c4':'#f6efe0','left',FONT,0);
- txt(H0.era,x+70,y+44,11,'#d8c48f','left',UI,0);
- txt(H0.style,x+10,y+76,11,'#f6efe0','left',UI,0);
- txt(H0.spName,x+10,y+94,10,'#9fd0ff','left',UI,0);
+ txt(H0.name.toUpperCase(),x+w/2,y+92,14,on?'#fff1c4':'#f6efe0','center',FONT,0);
+ txt(H0.era,x+w/2,y+108,10,'#d8c48f','center',UI,0);
  if(dead){para(x,y,w,h,0);ctx.fillStyle='rgba(18,18,22,0.72)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#555';ctx.stroke();ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(-0.12);txt('TOMBÉ'+(fe(i)?'E':''),0,0,22,'#ff7a5a','center',FONT,4);ctx.restore();}
 }
 const MI={};function menuImg(k,src){if(typeof Image==='undefined')return null;if(!MI[k]){const im=new Image();im.src=src;MI[k]=im;}const im=MI[k];return im.complete&&im.naturalWidth?im:null;}
@@ -1432,6 +1438,7 @@ function drawSelect(){
  else{txt('CHOISISSEZ VOTRE SENTINELLE',422,38,26,'#f2c46d','center',FONT,0);
  txt('Touche un héros pour le sélectionner, puis valide ton choix.',422,66,12,'#d8c48f','center',UI,0);}
  for(const s of SEL)mini(s.i,s.x,s.y,s.w,s.h);
+ drawBio(G.sel);
  button(BTN_GO,(G.reselect?'ENVOYER ':'JE CHOISIS ')+HEROES[G.sel].name.toUpperCase()+' ›',true);
 }
 /* ===== SHOFAR RÉALISTE (rendu 3D pré-calculé + 13 fragments) ===== */
