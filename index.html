@@ -347,6 +347,7 @@ const DIF=[{n:'FACILE',s:'Disciple',d:'Ennemis fragiles, coups légers',hp:0.75,
 G.dif=1;
 function applyEnemy(c){
  Object.assign(foe,{name:c.name,max:Math.round(c.hp*DIF[G.dif].hp),spd:c.spd,jv:0,sc:c.sc*SIZE,hw:Math.round(c.hw*SIZE),dm:c.dm,pal:c.pal,sp:c.sp,style:c.style,ag:(c.ag||1)*(DIF[G.dif].ag||1),spear:!!c.spear,big:!!c.big,acc:'#a82a1a',title:c.title,spr:c.spr||null,ss:(c.ss||0)*SIZE});foe.full=!!(c.spr&&SPRDATA[c.spr]&&SPRDATA[c.spr].p2);foe.usedSup=0;foe.supName=c.supName||null;foe.jv=c.spr?(c.big?9:10.5)*JMUL:0;
+ foe.stolen=0;if(c.spr==='Roi_de_Babel'&&G.gm!=='arcade'&&G.lost&&G.lost.length){foe.stolen=G.lost.length;foe.max=Math.round(foe.max*(1+0.25*foe.stolen));foe.hp=foe.max;}
  if(c.spr)ensureSprites(c.spr);
 }
 const getA=(f,n)=>n==='sp'?f.sp:n==='super'?{su:20,ac:8,re:30,dmg:SUPERDMG[f.slv],rng:380,lvl:'any',kb:16,gain:0,stun:42,hs:16}:AT[n];
@@ -371,7 +372,7 @@ function startFight(){
  buildBg(G.stage);G.mode='versus';G.mt=0;
 }
 const BOSS_ONLY=true; /* V1 : seulement les boss (une manche d'ouverture par époque désactivée) */
-function startRun(i){applyHero(i);G.dead=[];G.reselect=false;G.stage=0;G.phase=BOSS_ONLY?1:0;G.shards=0;G.got=[];me.sup=0;startTele(-1,0,true);}
+function startRun(i){applyHero(i);G.dead=[];G.reselect=false;G.stage=0;G.phase=BOSS_ONLY?1:0;G.shards=0;G.got=[];G.lost=[];me.sup=0;startTele(-1,0,true);}
 function startTele(from,to,first){
  G.tele={from,to,t:0,first:!!first};G.mode='tele';G.mt=0;snd('tele');
 }
@@ -675,7 +676,7 @@ function rouletteStep(){
  if(R.st>=it){R.st=0;R.k++;R.cur=(R.cur+1)%9;snd('punch');if(R.k>=R.H){R.done=1;snd('shofar');G.flash=6;}}
 }
 function startArcade(){
- applyHero(G.sel);G.dead=[];G.reselect=false;G.got=[];G.shards=0;G.phase=1;me.sup=0;
+ applyHero(G.sel);G.dead=[];G.reselect=false;G.got=[];G.lost=[];G.shards=0;G.phase=1;me.sup=0;
  if(G.osel===9)G.osel=(Math.random()*9)|0;G.stage=G.osel;
  snd('shofar');startFight();
 }
@@ -719,7 +720,7 @@ function uiTap(x,y){
  if(m==='banish'){if(G.mt>DS1-40){G.foeGone=true;G.mt=BAN_T;}return true;}
  if(m==='clear'&&G.mt>90){afterClear();return true;}
  if(m==='over'&&G.mt>50){heroDown();return true;}
- if(m==='bonusEnd'&&G.mt>50){if(G.bonus&&!G.bonus.ok)startBonus(G.bonus.src);else afterBonus();return true;}
+ if(m==='bonusEnd'&&G.mt>50){afterBonus();return true;}
  if(m==='end'){if(G.mt<ENDF){G.mt=ENDF;}else if(G.mt>ENDF+60){G.mode='title';G.mt=0;}return true;}
  return false;
 }
@@ -777,6 +778,7 @@ function endRound(){
 function afterClear(){
  if(G.phase===0){G.phase=1;startTele(G.stage,G.stage,false);return;}
  G.shards++;G.got=G.got||[];G.got[BOSSSHARD[G.stage]]=1;
+ if(G.stage===STAGES.length-1&&G.lost&&G.lost.length){for(const i of G.lost)G.got[i]=1;G.shards+=G.lost.length;G.lost=[];}
  if(G.stage===STAGES.length-1){G.mode='end';endInit();snd('win');return;}
  if(BONUS[G.stage]){startBonus(BONUS[G.stage]);return;}
  nextStage();
@@ -821,7 +823,7 @@ function step(){
  if(G.mode==='bonus'){
   const b=G.bonus;b.t--;if(G.cam!==0)G.cam=0;
   update(me,playerCtrl(),foe);foe.hp=foe.max;foe.x=1000;me.x=clamp(me.x,40,bonusObjL(b)-22);bonusHazard(b);
-  if(b.t<=0&&!b.done){b.done=true;b.ok=false;G.mode='bonusEnd';G.mt=0;snd('lose');}
+  if(b.t<=0&&!b.done){b.done=true;b.ok=false;(G.lost=G.lost||[]).push(BONUSSHARD[b.kind]);G.mode='bonusEnd';G.mt=0;snd('lose');}
   return;
  }
  if(G.mode==='banish'){banishUpdate();return;}
@@ -1356,6 +1358,7 @@ function drawVersus(){
  vsCard(foe,1,'rgba(70,10,10,0.95)','rgba(150,30,24,0.75)',(1-e)*460);
  const p=1+0.06*Math.sin(t*0.2);ctx.save();ctx.translate(422,196);ctx.scale(p*(2-k),p*(2-k));txt('VS',0,0,64,'#f2c46d','center',FONT,9);ctx.restore();
  datePlate(422,20,G.stage,true);
+ if(foe.stolen&&t>30){const a=clamp((t-30)/20,0,1);ctx.globalAlpha=a;txt('Nourri de '+foe.stolen+' pierre'+(foe.stolen>1?'s':'')+' volée'+(foe.stolen>1?'s':'')+' : +'+(25*foe.stolen)+' % de vie',422,H-40,16,'#ffb08a','center',UI,5);ctx.globalAlpha=1;}
 }
 function drawBonus(){
  const b=G.bonus;drawBg();
@@ -2130,8 +2133,9 @@ function draw(){
   drawBonus();controls();
   if(m==='bonusEnd'){panel(0.6);const b=G.bonus;
    if(b.ok){txt('IDOLE BRISÉE !',422,120,44,'#f2c46d','center',FONT,6);drawShard(422,170,1.1,BONUSSHARD[b.kind]);txt(SHARDS[BONUSSHARD[b.kind]].n+' · '+G.shards+' / 12',422,250,16,'#fff1c4','center',UI,4);}
-   else{txt('TROP LENT… L’IDOLE RÉSISTE',422,140,28,'#ff7a5a','center',FONT,5);txt('Approchez-vous de l’idole, frappez vite et esquivez les débris.',422,180,15,'#f6efe0','center',UI,4);}
-   if(G.mt>50&&Math.floor(G.f/30)%2===0)txt(b.ok?'TOUCHEZ POUR CONTINUER':'TOUCHEZ POUR RÉESSAYER',422,320,16,'#fff1c4','center',UI,4);}
+   else{const si=BONUSSHARD[b.kind],k=clamp((G.mt-20)/60,0,1);txt('TROP LENT… L’IDOLE RÉSISTE',422,110,28,'#ff7a5a','center',FONT,5);drawShard(422+k*330,170-k*110,1-k*0.6,si,1-k*0.8);
+    txt('La '+SHARDS[si].n.split(' · ')[0]+' s’envole vers Babel…',422,238,16,'#fff1c4','center',UI,4);txt('Le Roi de Babel s’en nourrit : il sera plus fort au combat final.',422,262,14,'#ffb08a','center',UI,4);}
+   if(G.mt>50&&Math.floor(G.f/30)%2===0)txt('TOUCHEZ POUR CONTINUER',422,320,16,'#fff1c4','center',UI,4);}
   return;
  }
  if(m==='banish'){drawBanish();return;}
@@ -2153,7 +2157,7 @@ function draw(){
  }else if(m==='clear'){
   panel();
   txt(G.phase===0?'ADVERSAIRE VAINCU':'VICTOIRE',422,100,50,'#f2c46d','center',FONT,7);
-  if(G.phase===1){drawShard(422,150,1.2,BOSSSHARD[G.stage]);txt(SHARDS[BOSSSHARD[G.stage]].n+' · n°'+(G.shards+1)+' / 12',422,240,18,'#fff1c4','center',UI,4);}
+  if(G.phase===1){drawShard(422,150,1.2,BOSSSHARD[G.stage]);txt(SHARDS[BOSSSHARD[G.stage]].n+' · n°'+(G.shards+1)+' / 12',422,240,18,'#fff1c4','center',UI,4);if(G.stage===STAGES.length-1&&G.lost&&G.lost.length)txt('Le Roi de Babel libère les '+G.lost.length+' pierre'+(G.lost.length>1?'s':'')+' qu’il avait volée'+(G.lost.length>1?'s':'')+' !',422,272,16,'#9fe0a0','center',UI,4);}
   else txt(foe.title?'Le chef de ce lieu t’attend…':'',422,170,18,'#fff1c4','center',UI,4);
   if(G.mt>90&&Math.floor(G.f/30)%2===0)txt('TOUCHEZ POUR CONTINUER',422,320,18,'#fff1c4','center',UI,5);
  }else if(m==='over'){
