@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Les Sentinelles de Sion</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta property="og:image" content="thumb.jpg">
@@ -7,6 +8,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sentinelles">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0f24">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="splash/2796x1290.jpg">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="splash/2556x1179.jpg">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="splash/2778x1284.jpg">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="splash/2532x1170.jpg">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="splash/2688x1242.jpg">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="splash/2436x1125.jpg">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="splash/1792x828.jpg">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="splash/2208x1242.jpg">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="splash/1334x750.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Jeu plein écran paysage : une toile, commandes tactiles dessinées dedans. Look unique volontaire (nuit/or). */
@@ -1704,6 +1716,13 @@ function modePanel(B,kind,hot){
  txt(L[0],B.x+B.w/2,B.y+B.h-36,32,'#fff1c4','center',FONT,6);
  txt(L[1],B.x+B.w/2,B.y+B.h-13,11,'#f2c46d','center',UI,3);
 }
+/* Hors-ligne (GitHub Pages / écran d'accueil) : service worker + téléchargement complet en arrière-plan */
+const OFF={on:false,p:0};window.__off=OFF;
+try{if('serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||location.hostname==='localhost')){OFF.on=true;
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{r.active&&r.active.postMessage({t:'precache'});}).catch(()=>{OFF.on=false;});
+ navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='pc')OFF.p=e.data.n/e.data.tot;});
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}}catch(_){OFF.on=false;}
+function drawOffline(){if(!OFF.on)return;const t=OFF.p>=1?'✓ Prêt à jouer hors-ligne':'Téléchargement pour jouer hors-ligne : '+Math.floor(OFF.p*100)+' %';txt(t,422,H-8,10.5,OFF.p>=1?'#9fe0a0':'#d8c48f','center',UI,3);}
 function drawTitle(){
  ctx.fillStyle='#0b0f24';ctx.fillRect(0,0,W,H);
  const tb=menuImg('title','bg/menu/title.jpg');if(tb){cover(tb,0,0,W,H);ctx.fillStyle='rgba(6,8,20,0.38)';ctx.fillRect(0,0,W,H);}
@@ -1716,6 +1735,7 @@ function drawTitle(){
  modePanel(BTN_HIS,'his',hot===0);modePanel(BTN_ARC,'arc',hot===1);
  txt('8 héros · 9 boss · 12 éclats du Shofar',422,372,11,'#cdb98a','center',UI,3);
  optBtn(BTN_MUS,'♪ MUSIQUE',OPT.mus);optBtn(BTN_VOX,'VOIX',OPT.vox);
+ drawOffline();
 }
 const BTN_MUS={x:14,y:356,w:120,h:26},BTN_VOX={x:710,y:356,w:120,h:26};
 function optBtn(B,l,on){ctx.fillStyle=on?'rgba(242,196,109,0.18)':'rgba(0,0,0,0.45)';ctx.fillRect(B.x,B.y,B.w,B.h);ctx.strokeStyle=on?'#f2c46d':'#6a5a3a';ctx.lineWidth=1.5;ctx.strokeRect(B.x,B.y,B.w,B.h);txt(l+(on?' : OUI':' : NON'),B.x+B.w/2,B.y+17,11,on?'#fff1c4':'#9a8a6a','center',UI,3);}
