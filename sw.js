@@ -1,5 +1,5 @@
 /* Les Sentinelles de Sion — mise en cache pour jouer hors-ligne */
-const V='40ce79dd',CACHE='sentinelles-'+V;
+const V='9bcac6a2',CACHE='sentinelles-'+V;
 const CORE=['./','index.html','manifest.webmanifest','icon.png','icon-192.png','icon-512.png','bg/menu/title.jpg'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('sentinelles-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
