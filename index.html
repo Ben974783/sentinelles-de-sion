@@ -57,7 +57,7 @@ const L=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 
 /* ================= AUDIO ================= */
 let AC=null;
-function audio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==='suspended')AC.resume();}catch(e){}}
+function audio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==='suspended')AC.resume();}catch(e){}} let AC_BG=false;function acOff(){try{if(AC&&AC.state==='running'){AC_BG=true;AC.suspend()}}catch(e){}}function acOn(){try{if(AC&&AC_BG){AC_BG=false;AC.resume()}}catch(e){}} document.addEventListener('visibilitychange',()=>{document.hidden?acOff():acOn()});addEventListener('pagehide',acOff);addEventListener('pageshow',()=>{if(!document.hidden)acOn()}); window.__snd=()=>{audio();return AC};
 function tone(f1,f2,d,type,vol,delay){try{if(!AC)return;const t0=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t0+d);g.gain.setValueAtTime(vol||0.15,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+0.02);}catch(e){}}
 function noise(d,vol,delay){try{if(!AC)return;const t0=AC.currentTime+(delay||0),n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=vol||0.2;s.connect(g);g.connect(AC.destination);s.start(t0);}catch(e){}}
 function snd(n){
@@ -2200,3 +2200,9 @@ window.__sos={MUS,OPT,storyGo,G,DIF,BONUS,startBonus,heroDown,resumeWith,startAr
 window.requestAnimationFrame(loop);
 })();
 </script>
+
+<script>/* Coupe la musique quand le jeu passe en arrière-plan (autre app ouverte, écran verrouillé), la relance au retour */
+(function(){var was=[];function ctxs(){var l=[];try{if(typeof ac!=='undefined'&&ac)l.push(ac)}catch(e){}try{if(typeof AC!=='undefined'&&AC)l.push(AC)}catch(e){}return l}
+function off(){was=[];ctxs().forEach(function(c){try{if(c.state==='running'){was.push(c);c.suspend()}}catch(e){}});document.querySelectorAll('audio,video').forEach(function(m){try{if(!m.paused){m.dataset.bgp='1';m.pause()}}catch(e){}})}
+function on(){was.forEach(function(c){try{c.resume()}catch(e){}});was=[];document.querySelectorAll('audio[data-bgp],video[data-bgp]').forEach(function(m){try{delete m.dataset.bgp;m.play().catch(function(){})}catch(e){}})}
+document.addEventListener('visibilitychange',function(){document.hidden?off():on()});addEventListener('pagehide',off);addEventListener('freeze',off);addEventListener('pageshow',function(){if(!document.hidden)on()});})();</script>
